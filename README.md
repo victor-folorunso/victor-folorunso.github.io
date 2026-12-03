@@ -27,6 +27,6 @@ show on the home page.
 
 `app-ads.txt` (the line that proves the ads in my apps belong to my AdMob
 account) must stay at the root of the published site, whatever happens to
-the design. `/apps/` and `/linking-privacy/` are served by other repos, so
-nothing here may use those names. Details for anyone, or any AI agent,
+the design. `/apps/`, `/linking-privacy/` and `/vi-studio/` are served by other
+repos, so nothing here may use those names. Details for anyone, or any AI agent,
 editing this repo: `AGENTS.md`.

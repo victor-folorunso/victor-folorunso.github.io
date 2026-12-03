@@ -27,3 +27,5 @@ Do not create files or folders with these names here:
 - `/apps/` (repo `apps`: his app pages, tester pages and privacy policies)
 - `/linking-privacy/` (repo `linking-privacy`: LINKING's privacy policy,
   linked from Google Play)
+- `/vi-studio/` (repo `vi-studio`: the Vi Studio website, listed on
+  /websites/)
