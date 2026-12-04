@@ -1,0 +1,16 @@
+# victor-folorunso.github.io
+
+> Victor Folorunso's portfolio and the websites of his projects, served by GitHub Pages.
+
+## Vi and Vi Studio
+
+Vi is a beginner-friendly, open-source programming language that compiles to React Native (Expo),
+and Vi Studio is its free IDE for Windows, the web browser and phones.
+
+- [Vi docs for AI assistants](https://victor-folorunso.github.io/vi-studio/llms.txt): the full map of Vi's lessons and language guide in Markdown
+- [Vi Studio](https://victor-folorunso.github.io/vi-studio/): the website and browser IDE
+- [Source code](https://github.com/victor-folorunso/vi-studio)
+
+## Optional
+
+- [Websites](https://victor-folorunso.github.io/websites/): Victor's other websites
