@@ -385,3 +385,30 @@ html.world-hover, html.world-hover body { cursor: pointer; }
   .statement-pin { padding: 0 14px; }
   .statement-text { font-size: clamp(1.35rem, 6.4vw, 1.9rem); line-height: 1.28; }
 }
+
+/* ---------- the comet's wish: lines that arrive one by one ---------- */
+.wish {
+  position: fixed; left: var(--x, 50%); top: var(--y, 30%); z-index: 60;
+  display: flex; flex-direction: column; align-items: flex-start; gap: 8px;
+  pointer-events: none; visibility: hidden;
+}
+.wish.on { visibility: visible; }
+.wish > * {
+  margin: 0; opacity: 0; transform: translateY(8px) scale(.96); filter: blur(4px);
+  transition: opacity .5s ease, transform .5s cubic-bezier(.2, .8, .2, 1), filter .5s ease;
+}
+.wish > .in { opacity: 1; transform: none; filter: none; }
+.wish p {
+  padding: 9px 15px; border-radius: 999px; font-weight: 600; font-size: .95rem;
+  background: rgba(14, 14, 22, .82); color: #f7f0e4; border: 1px solid rgba(255, 255, 255, .12);
+  backdrop-filter: blur(10px); -webkit-backdrop-filter: blur(10px); box-shadow: 0 10px 30px rgba(0, 0, 0, .35);
+}
+.wish p:nth-child(2) { color: #ffd9a8; }
+.wish button {
+  pointer-events: auto; cursor: pointer; font: inherit; font-weight: 700; font-size: 1rem;
+  padding: 11px 18px; border-radius: 999px; border: 0; color: #1a1208;
+  background: linear-gradient(135deg, #ffd59a, #e0a36a); box-shadow: 0 10px 34px rgba(224, 163, 106, .45);
+}
+.wish button span { display: inline-block; transition: transform .2s; }
+.wish button:hover span { transform: translateX(4px); }
+@media (prefers-reduced-motion: reduce) { .wish > * { transition: none; filter: none; } }

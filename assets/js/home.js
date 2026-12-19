@@ -155,7 +155,7 @@ function pickTier() {
 /* ---------- talking to the 3D world ---------- */
 
 // Clicks and hovers reach the world only where the page has nothing of its own.
-const CONTENT = 'a, button, input, textarea, select, label, .panel, .hero-copy, .contact, .site-bar, .rail, .site-foot, .ticker, .world-tip, dialog, .statement-card';
+const CONTENT = 'a, button, input, textarea, select, label, .panel, .hero-copy, .contact, .site-bar, .rail, .site-foot, .ticker, .world-tip, dialog, .statement-card, .wish';
 const isFree = (el) => !(el instanceof Element) || !el.closest(CONTENT);
 
 // A label that follows the pointer over things in the world.
@@ -214,13 +214,7 @@ function onPick(action, line) {
   } else if (action.gallery) {
     setTimeout(openGallery, 650);
   } else if (action.wish) {
-    // Wish granted: glide down to the contact buttons and make the email one glow.
-    const btn = document.querySelector('#contact .actions .btn');
-    setTimeout(() => {
-      scrollToY(document.documentElement.scrollHeight);
-      btn?.classList.add('is-wished');
-      setTimeout(() => btn?.classList.remove('is-wished'), 6000);
-    }, 2400);
+    showWish(lastClick.x, lastClick.y);
   }
 }
 
@@ -233,6 +227,53 @@ function firstStop(id) {
   }
   return 0;
 }
+
+/* ---------- the comet's wish, told one line at a time ---------- */
+
+const wishBox = document.createElement('div');
+wishBox.className = 'wish';
+wishBox.setAttribute('role', 'status');
+document.body.append(wishBox);
+let wishTimers = [];
+function hideWish() {
+  wishTimers.forEach(clearTimeout);
+  wishTimers = [];
+  wishBox.classList.remove('on');
+}
+function showWish(x, y) {
+  hideWish();
+  wishBox.replaceChildren();
+  const W = window.innerWidth, H = window.innerHeight;
+  wishBox.style.setProperty('--x', `${Math.min(Math.max(16, (x ?? W / 2) + 18), W - 340)}px`);
+  wishBox.style.setProperty('--y', `${Math.min(Math.max(80, (y ?? H / 3) + 14), H - 200)}px`);
+  wishBox.classList.add('on');
+  const steps = [
+    () => { const p = document.createElement('p'); p.textContent = 'You wished to work with Victor.'; return p; },
+    () => { const p = document.createElement('p'); p.textContent = 'Wish granted!'; return p; },
+    () => {
+      const b = document.createElement('button');
+      b.type = 'button';
+      b.innerHTML = 'Contact him now <span aria-hidden="true">&rarr;</span>';
+      b.addEventListener('click', () => {
+        hideWish();
+        scrollToY(document.documentElement.scrollHeight);
+        const mail = document.querySelector('#contact .actions .btn');
+        setTimeout(() => {
+          mail?.classList.add('is-wished');
+          setTimeout(() => mail?.classList.remove('is-wished'), 5000);
+        }, 1300);
+      });
+      return b;
+    },
+  ];
+  steps.forEach((make, i) => wishTimers.push(setTimeout(() => {
+    const el = make();
+    wishBox.append(el);
+    requestAnimationFrame(() => requestAnimationFrame(() => el.classList.add('in')));
+  }, 200 + i * 1000)));
+  wishTimers.push(setTimeout(hideWish, 200 + steps.length * 1000 + 8000));
+}
+document.addEventListener('keydown', (e) => { if (e.key === 'Escape') hideWish(); });
 
 /* ---------- the cottage: a photo gallery ---------- */
 

@@ -134,9 +134,11 @@ const KEYS = [
 // Stop numbers, by name.
 const S = { story: 1, apps: 6, sites: 7, stack: 8, how: 10, contact: 11 };
 
-// At the sunrise: the dinosaur on the right, the cottage on the left.
-const DINO_AT = [3.3, -189];
-const COTTAGE_AT = [-3.5, -189];
+// Easter eggs, on out-of-the-way floating islands: few will notice them.
+// The dinosaur: top right of the lighthouse view. The cottage: up in the sky
+// beside the last step of the journey. [x, z], island height, size.
+const DINO_AT = [-8, -179], DINO_Y = 7, DINO_SCALE = 1.3;
+const COTTAGE_AT = [-22, -86], COTTAGE_Y = 4.6, COTTAGE_SCALE = 1.4;
 
 const AMBER = new THREE.Color('#e0a36a');
 
@@ -636,7 +638,7 @@ export async function createWorld(canvas, {
     return g;
   }
 
-  addIsland(DINO_AT[0], 0.05, DINO_AT[1], 2.1, 17, rng(17), { trees: false, bob: false });
+  addIsland(DINO_AT[0], DINO_Y, DINO_AT[1], 2.1 * DINO_SCALE, 17, rng(17), { trees: false, bob: false });
   // two trees for it to graze on
   {
     const gr = rng(5);
@@ -644,15 +646,17 @@ export async function createWorld(canvas, {
     const m = new THREE.Matrix4(), q = new THREE.Quaternion(), s = new THREE.Vector3();
     [[-1.2, -0.85], [-0.35, -1.4], [1.15, -0.55]].forEach(([x, z], i) => {
       s.setScalar(1.3 + gr() * 0.5);
-      inst.setMatrixAt(i, m.compose(new THREE.Vector3(DINO_AT[0] + x, 0.5, DINO_AT[1] + z), q, s));
+      s.multiplyScalar(DINO_SCALE);
+      inst.setMatrixAt(i, m.compose(new THREE.Vector3(DINO_AT[0] + x * DINO_SCALE, DINO_Y + 0.45 * DINO_SCALE, DINO_AT[1] + z * DINO_SCALE), q, s));
       inst.setColorAt(i, TREES[i % TREES.length]);
     });
     scene.add(inst);
   }
 
   const dino = new THREE.Group();
-  dino.position.set(DINO_AT[0], 0.58, DINO_AT[1]);
-  dino.rotation.y = -2.2; // looking across at the cottage and the reader
+  dino.position.set(DINO_AT[0], DINO_Y + 0.53 * DINO_SCALE, DINO_AT[1]);
+  dino.scale.setScalar(DINO_SCALE);
+  dino.rotation.y = -0.45; // three-quarters on to the lighthouse view
   scene.add(dino);
   const dinoMat = new THREE.MeshStandardMaterial({ color: '#8fc29a', flatShading: true, roughness: 0.7, metalness: 0.05, emissive: '#1d3326', emissiveIntensity: 0.6 });
   const dinoDark = new THREE.MeshStandardMaterial({ color: '#5f9373', flatShading: true, roughness: 0.8 });
@@ -1477,10 +1481,11 @@ export async function createWorld(canvas, {
 
   /* ----- the cottage, at the sunrise (opens the photo gallery) ----- */
 
-  const cottageIsland = addIsland(COTTAGE_AT[0], 0.1, COTTAGE_AT[1], 2.3, 33, rng(33), { trees: false, bob: false });
+  const cottageIsland = addIsland(COTTAGE_AT[0], COTTAGE_Y, COTTAGE_AT[1], 2.3, 33, rng(33), { trees: false, bob: false });
+  cottageIsland.scale.setScalar(COTTAGE_SCALE);
   const cottage = new THREE.Group();
   cottage.position.set(0, 0.62, 0);
-  cottage.rotation.y = 0.35;
+  cottage.rotation.y = 0.9; // three-quarters on to the journey's last view
   cottageIsland.add(cottage);
   const windowMat = new THREE.MeshBasicMaterial({ color: '#ffd27a' });
   {
@@ -1547,7 +1552,7 @@ export async function createWorld(canvas, {
   const sitePicks = frames.map((fr, i) => pickable(fr, { kind: 'site', label: `${SITES[i].name} \u00b7 visit \u2197`, href: SITE_HREF[i] }));
   const layerPicks = slabs.map((s, i) => pickable(s.group, { kind: 'layer', label: `${LAYERS[i][1]} \u00b7 show this layer`, index: i, near: 40 }));
   pickable(blob, { kind: 'blob', label: 'Poke me' });
-  pickable(dino, { kind: 'dino', label: 'Say hi' });
+  pickable(dino, { kind: 'dino', label: 'Say hi', near: 70 });
   pickable(bulb, { kind: 'story', index: 0, label: 'Have an idea', noScale: true });
   pickable(person, { kind: 'story', index: 0, label: 'Have an idea' });
   pickable(board, { kind: 'story', index: 1, label: 'Sketch it again' });
@@ -1555,7 +1560,7 @@ export async function createWorld(canvas, {
   pickable(rocket, { kind: 'story', index: 3, label: 'Launch it', noScale: true });
   pickable(improvePhone, { kind: 'story', index: 4, label: 'Ship an update' });
   [gearA, gearB].forEach((g) => pickable(g, { kind: 'story', index: 4, label: 'Ship an update' }));
-  pickable(cottage, { kind: 'cottage', label: 'Come inside', noScale: true });
+  pickable(cottage, { kind: 'cottage', label: 'Come inside', noScale: true, near: 70 });
   pickable(lighthouse, { kind: 'lighthouse', label: 'Flash the light', near: 40 });
   birds.forEach((b) => pickable(b, { kind: 'bird', label: 'Shoo', near: 45, noScale: true }));
   pickable(comet, { kind: 'comet', label: 'Make a wish', near: 1000, noScale: true });
@@ -1571,7 +1576,6 @@ export async function createWorld(canvas, {
       'Flash! That was the signal to hire Victor.',
       'Ships sink. Victor\'s launches don\'t.',
     ],
-    comet: ['You wished to hire Victor. Wish granted! Contact him now.', 'Wish granted. His inbox is open.', 'Shooting stars! Make it a second wish: Victor, full time.'],
   };
   const sayIdx = {};
   const say = (k, j) => {
@@ -1699,7 +1703,7 @@ export async function createWorld(canvas, {
           const v = new THREE.Vector3((sr() - 0.5) * 140, -40 - sr() * 60, (sr() - 0.3) * 40);
           shoot(cometState.pos, v, { life: 1.4 + sr() * 0.8, len: 22 });
         }
-        onPick({ wish: true }, say('comet'));
+        onPick({ wish: true }); // the page tells the wish, line by line
         break;
     }
   }
@@ -1892,7 +1896,7 @@ export async function createWorld(canvas, {
     }
 
     // The cottage: smoke from the chimney, windows warm at sunrise.
-    if (p > S.how + 0.2) {
+    if (p > S.story + 2.5 && p < S.apps + 0.8) {
       smoke.forEach((sm2) => {
         const k = (sm2.k + t * 0.12) % 1;
         sm2.s.position.set(0.38 + Math.sin(k * 6 + t) * 0.08 * k, 1.45 + k * 1.4, -0.2 - k * 0.3);
@@ -1905,7 +1909,7 @@ export async function createWorld(canvas, {
       cottage.scale.setScalar((1 + cottageToy * 0.06));
     }
 
-    if (p > S.how + 0.2) {
+    if (p > S.how - 1.2 && p < S.how + 0.9) {
       dinoState.roar = Math.max(0, dinoState.roar - dt * 0.7);
       const e = dinoState.roar > 0 ? Math.sin(Math.PI * (1 - dinoState.roar)) : 0;
       neck.rotation.z = Math.sin(t * 0.55) * 0.07 + e * 0.42;
