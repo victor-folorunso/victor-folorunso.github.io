@@ -1925,6 +1925,7 @@ export async function createWorld(canvas, {
   // past the start, into open sea and fog, for as long as you let it.
   const BOAT_AT = new THREE.Vector3(-13, 0, -46);
   const BOAT_HEADING = new THREE.Vector3(-0.3, 0, 0.954).normalize();
+  const BOAT_AT_PHONE = new THREE.Vector3(-6, 0, -46);
   const boat = new THREE.Group();
   const boatBody = new THREE.Group();
   boat.add(boatBody);
@@ -2367,7 +2368,8 @@ export async function createWorld(canvas, {
       if (water.position.x !== 0) water.position.set(0, 0, -90);
       if (wind.visible) wind.visible = false;
     }
-    boat.position.copy(BOAT_AT).addScaledVector(BOAT_HEADING, escape.dist);
+    // Phones see less of the sea to the left: the boat waits nearer the island there.
+    boat.position.copy(wide ? BOAT_AT : BOAT_AT_PHONE).addScaledVector(BOAT_HEADING, escape.dist);
     boat.rotation.y = escape.on || escape.dist ? escape.yaw : BOAT_REST;
     boat.userData.sign.rotation.y = -Math.PI / 2 - (Math.PI / 2) * escape.k; // turns to face the chase camera
     {
