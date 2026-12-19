@@ -1934,7 +1934,7 @@ export async function createWorld(canvas, {
   }));
   const SITE_HREF = ['https://cladior.com', 'https://vantly.xyz', 'https://victor-folorunso.github.io/vi-studio/'];
   const sitePicks = frames.map((fr, i) => pickable(fr, { kind: 'site', label: `${SITES[i].name} \u00b7 visit \u2197`, href: SITE_HREF[i] }));
-  const layerPicks = slabs.map((s, i) => pickable(s.group, { kind: 'layer', label: `${LAYERS[i][1]} \u00b7 show this layer`, index: i, near: 40 }));
+  const layerPicks = slabs.map((s, i) => pickable(s.group, { kind: 'layer', label: LAYERS[i][1], index: i, near: 40 }));
   pickable(blob, { kind: 'blob', label: 'Poke me' });
   pickable(dino, { kind: 'dino', label: 'Say hi', near: 70 });
   pickable(bulb, { kind: 'story', index: 0, label: 'Have an idea', noScale: true });
