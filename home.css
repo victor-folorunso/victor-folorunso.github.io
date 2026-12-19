@@ -120,7 +120,14 @@ html.world-hover, html.world-hover body { cursor: pointer; }
 /* ---------- sections ---------- */
 .scene { position: relative; padding: 72px 0; }
 .has-world .scene { padding: 30vh 0; }
-.has-world .scene-stack { padding: 45vh 0; }
+.has-world .scene-stack { padding: 6vh 0 10vh; }
+/* One step per layer: each layer has its own stop, its glass case open in the world. */
+.scene-stack .step + .step { margin-top: 12px; }
+.has-world .scene-stack .step { min-height: 100vh; display: flex; align-items: center; margin: 0; }
+.has-world .scene-stack .panel { width: 100%; max-width: clamp(400px, 38vw, 580px); }
+.scene-stack .layer { background: none; border: 0; padding: 0; }
+@media (min-width: 700px) { .has-world .scene-stack .layer { grid-template-columns: 1fr; } .has-world .scene-stack .layer h3 { grid-row: auto; font-size: 1.5rem; } }
+@media (max-width: 699px) { .has-world .scene-stack .step { align-items: flex-end; padding-bottom: 7vh; } }
 
 .panel {
   max-width: 640px; padding: 28px;

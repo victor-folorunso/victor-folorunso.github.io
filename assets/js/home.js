@@ -209,8 +209,8 @@ function onPick(action, line) {
     else window.location.href = action.href;
   } else if (action.layer != null) {
     lightLayer(action.layer);
-    // The stack's first stop is its top layer, the next one its bottom layer.
-    scrollToY(scrollForProgress(firstStop('stack') + action.layer / (layerItems.length - 1)));
+    // Each layer has its own stop, where its glass case opens.
+    scrollToY(scrollForProgress(firstStop('stack') + action.layer));
   } else if (action.gallery) {
     setTimeout(openGallery, 650);
   } else if (action.wish) {

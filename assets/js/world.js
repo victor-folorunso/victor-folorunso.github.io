@@ -10,10 +10,13 @@
                     phone, a rocket lifting off, gears and growing bars
     6     apps      a row of phones, one per app
     7     websites  browser windows with each site's screenshot
-    8     stack     a tower of layers, seen from the top (screens) ...
-    9               ... down to the bottom (testing)
-    10    how       a lighthouse sweeping the dark (checking, not trusting)
-    11    contact   sunrise, a dinosaur, and the cottage (photo gallery)
+    8-13  stack     a tower of layers, one stop each: the layer opens into a
+                    glass case with a small scene inside (screens, a gate,
+                    locked tables, coins into a safe, a flow, green checks)
+    14    how       a lighthouse sweeping the dark (checking, not trusting)
+    15    contact   sunrise over the sea
+
+  Hidden on far floating islands: a dinosaur and a cottage (photo gallery).
 
   The page text is ordinary HTML on top of this canvas; nothing here is
   needed to read the site. home.js decides whether to load this file at all
@@ -114,6 +117,9 @@ const PRESETS = {
 // The journey's five islands (x, island height, z), between the blob and the apps.
 const STORY_AT = [[0.4, 1.6, -15], [1.6, 1.9, -24], [0.2, 1.6, -33], [1.8, 1.7, -42], [0.4, 1.9, -51]];
 // phoneFar: on phones the camera stands this much further back, so the small scene fits above the text.
+// The stack: each layer's height in the tower, and a close look into its glass case.
+const SLAB_Y = (i) => 10.0 - i * 1.52;
+const layerKey = (i) => ({ pos: [4.4, SLAB_Y(i) + 3.0, -134 + 5.25], tgt: [0, SLAB_Y(i) + 0.55, -134], side: 0.95, sky: 'night', phoneFar: 1.3 });
 const storyKey = ([x, y, z], sky) => ({ pos: [x + 2.3, y + 3.3, z + 7.2], tgt: [x, y + 1.45, z], side: 1, sky, phoneFar: 1.55 });
 
 // Everything after the journey sits this much further down the sea.
@@ -126,13 +132,12 @@ const KEYS = [
   storyKey(STORY_AT[4], 'twilight'),
   { pos: [0, 4.3, -66.6], tgt: [0, 3.7, -76], side: 1, sky: 'twilight' },
   { pos: [1.5, 4.95, -94.8], tgt: [0, 4.2, -104], side: 1, sky: 'evening' },
-  { pos: [7.2, 12.6, -125.4], tgt: [0, 10.0, -134], side: 0.92, sky: 'night' },
-  { pos: [7.2, 3.8, -125.4], tgt: [0, 2.4, -134], side: 0.92, sky: 'night' },
+  ...Array.from({ length: 6 }, (_, i) => layerKey(i)),
   { pos: [3.5, 6.5, -147], tgt: [-7, 3.6, -164], side: 0.85, sky: 'night' },
   { pos: [0, 3.4, -174], tgt: [0, 5.2, -246], side: 0, sky: 'dawn' },
 ];
 // Stop numbers, by name.
-const S = { story: 1, apps: 6, sites: 7, stack: 8, how: 10, contact: 11 };
+const S = { story: 1, apps: 6, sites: 7, stack: 8, how: 14, contact: 15 };
 
 // Easter eggs, on out-of-the-way floating islands: few will notice them.
 // The dinosaur: top right of the lighthouse view. The cottage: up in the sky
@@ -862,7 +867,7 @@ export async function createWorld(canvas, {
     frames.push(frame);
   });
 
-  /* ----- stops 3 and 4: the stack, a tower of layers ----- */
+  /* ----- stops 8-13: the stack, a tower of layers ----- */
 
   const tower = new THREE.Group();
   tower.position.set(0, 0, -134);
@@ -877,7 +882,7 @@ export async function createWorld(canvas, {
   const slabs = [];
 
   LAYERS.forEach(([kicker, title], i) => {
-    const y = 10.0 - i * 1.52;
+    const y = SLAB_Y(i);
     const group = new THREE.Group();
     group.position.y = y;
     const mat = new THREE.MeshStandardMaterial({ color: '#161b24', metalness: 0.55, roughness: 0.32, emissive: AMBER, emissiveIntensity: 0 });
@@ -1537,6 +1542,382 @@ export async function createWorld(canvas, {
     cottage.add(glow);
   }
 
+  /* ----- the stack's glass cases: a small scene inside each layer ----- */
+
+  // When the camera reaches a layer's stop, the layers above lift away, the
+  // ones below sink, and a glass case grows on top of it with a little scene
+  // inside. Glowing dots fall from the open case to the layer underneath:
+  // a tap on a screen ends up, layer by layer, as a safe payment.
+  const SLAB_TOP = 0.28, CASE_W = 3.3, CASE_H = 1.2, CASE_D = 2.1;
+  const caseGeo = new THREE.BoxGeometry(CASE_W, CASE_H, CASE_D);
+  caseGeo.translate(0, CASE_H / 2, 0);
+  const caseEdgeGeo = new THREE.EdgesGeometry(caseGeo);
+  const dotGeo = new THREE.SphereGeometry(1, 10, 8);
+  const goodMat = new THREE.MeshBasicMaterial({ color: '#ffcf8a' });
+  const badMat = new THREE.MeshBasicMaterial({ color: '#ff5a4a' });
+  const hash = (n) => { const x = Math.sin(n * 127.1 + 311.7) * 43758.5453; return x - Math.floor(x); };
+  const ss = THREE.MathUtils.smoothstep;
+  const ICON_COLS = ['#e0a36a', '#6fb3ff', '#7ee0a8', '#ff8a7a', '#c9a2ff', '#ffd36b', '#5fd4d4', '#f2f2f2'];
+  function paintTex(w, h, draw) {
+    const { ctx, tex } = canvasTexture(w, h);
+    draw(ctx, w, h);
+    tex.anisotropy = maxAniso;
+    tex.needsUpdate = true;
+    return tex;
+  }
+  const dot = (mat = goodMat) => new THREE.Mesh(dotGeo, mat);
+
+  const cases = slabs.map((s) => {
+    const root = new THREE.Group();
+    root.position.y = SLAB_TOP;
+    root.visible = false;
+    s.group.add(root);
+    const glassMat = new THREE.MeshStandardMaterial({ color: '#d6e4ff', transparent: true, opacity: 0, roughness: 0.06, metalness: 0.25, depthWrite: false, side: THREE.DoubleSide });
+    const rimMat = new THREE.LineBasicMaterial({ color: AMBER, transparent: true, opacity: 0 });
+    const shell = new THREE.Group();
+    shell.add(new THREE.Mesh(caseGeo, glassMat), new THREE.LineSegments(caseEdgeGeo, rimMat));
+    const inner = new THREE.Group();
+    shell.scale.set(1, 1e-3, 1);
+    inner.scale.setScalar(1e-3);
+    root.add(shell, inner);
+    return { root, shell, inner, glassMat, rimMat, open: 0, update: () => {} };
+  });
+
+  // 01 · Screens: a phone and a browser window, a tap rippling on the phone.
+  {
+    const c = cases[0], g = c.inner;
+    const phoneTex = paintTex(220, 440, (x, w, h) => {
+      const gr = x.createLinearGradient(0, 0, 0, h);
+      gr.addColorStop(0, '#2c1f3d'); gr.addColorStop(1, '#0e1420');
+      x.fillStyle = gr; x.fillRect(0, 0, w, h);
+      x.fillStyle = 'rgba(255,255,255,.8)'; x.font = `600 18px ${BODY}`; x.fillText('9:41', 18, 30);
+      for (let r = 0; r < 5; r++) for (let k = 0; k < 4; k++) {
+        x.fillStyle = ICON_COLS[(r * 4 + k * 3) % ICON_COLS.length];
+        roundRectPath(x, 18 + k * 50, 62 + r * 64, 36, 36, 9); x.fill();
+      }
+      x.fillStyle = 'rgba(255,255,255,.55)'; roundRectPath(x, 70, h - 22, 80, 6, 3); x.fill();
+    });
+    const webTex = paintTex(480, 300, (x, w, h) => {
+      x.fillStyle = '#f3ede4'; x.fillRect(0, 0, w, h);
+      x.fillStyle = '#1c1a22'; x.fillRect(0, 0, w, 34);
+      ['#ff6b5e', '#ffbd2e', '#28c840'].forEach((cl, k) => { x.fillStyle = cl; x.beginPath(); x.arc(20 + k * 18, 17, 6, 0, 7); x.fill(); });
+      x.fillStyle = 'rgba(255,255,255,.16)'; roundRectPath(x, 90, 9, 300, 16, 8); x.fill();
+      x.fillStyle = '#e0a36a'; roundRectPath(x, 24, 56, 250, 22, 6); x.fill();
+      x.fillStyle = '#2b2733'; roundRectPath(x, 24, 90, 190, 12, 6); x.fill(); roundRectPath(x, 24, 110, 150, 12, 6); x.fill();
+      x.fillStyle = '#1c1a22'; roundRectPath(x, 24, 136, 96, 28, 14); x.fill();
+      x.fillStyle = '#d9cbb7'; roundRectPath(x, 300, 52, 156, 112, 12); x.fill();
+      for (let k = 0; k < 3; k++) { x.fillStyle = ICON_COLS[k + 1]; roundRectPath(x, 24 + k * 148, 188, 136, 90, 12); x.fill(); }
+    });
+    const body = flat('#14161c', { metalness: 0.4, roughness: 0.4 });
+    const phone = new THREE.Group();
+    phone.add(new THREE.Mesh(slabGeometry(0.52, 1.02, 0.09, 0.05, 0.012), body));
+    const pScreen = new THREE.Mesh(new THREE.PlaneGeometry(0.46, 0.92), new THREE.MeshBasicMaterial({ map: phoneTex }));
+    pScreen.position.z = 0.04;
+    phone.add(pScreen);
+    const ringMat = new THREE.MeshBasicMaterial({ color: '#ffe0b0', transparent: true, opacity: 0, depthWrite: false });
+    const ring = new THREE.Mesh(new THREE.RingGeometry(0.05, 0.07, 24), ringMat);
+    ring.position.set(0.04, 0.12, 0.045);
+    phone.add(ring);
+    phone.position.set(-0.85, 0.64, 0.2);
+    phone.rotation.set(-0.06, 0.3, 0);
+    const web = new THREE.Group();
+    web.add(new THREE.Mesh(slabGeometry(1.62, 1.05, 0.06, 0.04, 0.01), body));
+    const wScreen = new THREE.Mesh(new THREE.PlaneGeometry(1.56, 0.99), new THREE.MeshBasicMaterial({ map: webTex }));
+    wScreen.position.z = 0.035;
+    web.add(wScreen);
+    web.position.set(0.5, 0.67, -0.2);
+    web.rotation.y = -0.18;
+    const neck = new THREE.Mesh(new THREE.CylinderGeometry(0.035, 0.035, 0.15, 8), body);
+    neck.position.set(0.5, 0.075, -0.24);
+    const foot = new THREE.Mesh(new THREE.BoxGeometry(0.5, 0.03, 0.26), body);
+    foot.position.set(0.5, 0.015, -0.24);
+    g.add(phone, web, neck, foot);
+    c.update = (t) => {
+      phone.position.y = 0.64 + Math.sin(t * 1.3) * 0.04;
+      const u = (t / 1.8) % 1;
+      ring.scale.setScalar(1 + u * 2.6);
+      ringMat.opacity = (1 - u) * 0.9;
+    };
+  }
+
+  // 02 · Edge: a gate in a wall. Good requests pass through and drop below;
+  // bad ones bounce off with a red flash.
+  {
+    // Built with the requests running along x, then turned so they come
+    // from the back of the case, through the gate, towards the reader.
+    const c = cases[1], g = new THREE.Group();
+    g.rotation.y = -Math.PI / 2;
+    g.scale.set(0.72, 1, 1);
+    c.inner.add(g);
+    const stone = flat('#454c59', { roughness: 0.85 });
+    const wallGeo = new THREE.BoxGeometry(0.2, 0.5, 0.72), merlonGeo = new THREE.BoxGeometry(0.2, 0.1, 0.12);
+    [-0.6, 0.6].forEach((z) => {
+      const w = new THREE.Mesh(wallGeo, stone); w.position.set(0.15, 0.25, z); g.add(w);
+      for (let k = 0; k < 3; k++) { const m = new THREE.Mesh(merlonGeo, stone); m.position.set(0.15, 0.55, z - 0.27 + k * 0.27); g.add(m); }
+    });
+    const roof = flat('#8a3b2e');
+    [-0.3, 0.3].forEach((z) => {
+      const tw = new THREE.Mesh(new THREE.CylinderGeometry(0.12, 0.13, 0.78, 10), stone); tw.position.set(0.15, 0.39, z); g.add(tw);
+      const cone = new THREE.Mesh(new THREE.ConeGeometry(0.17, 0.26, 10), roof); cone.position.set(0.15, 0.91, z); g.add(cone);
+    });
+    const archMat = new THREE.MeshBasicMaterial({ color: '#e0a36a' });
+    const arch = new THREE.Mesh(new THREE.TorusGeometry(0.2, 0.03, 8, 20, Math.PI), archMat);
+    arch.rotation.y = Math.PI / 2;
+    arch.position.set(0.15, 0.5, 0);
+    g.add(arch);
+    const hole = new THREE.Mesh(new THREE.CircleGeometry(0.2, 24), new THREE.MeshBasicMaterial({ color: '#05060a' }));
+    hole.rotation.x = -Math.PI / 2; hole.position.set(1.15, 0.006, 0);
+    const holeRim = new THREE.Mesh(new THREE.RingGeometry(0.2, 0.24, 24), new THREE.MeshBasicMaterial({ color: '#e0a36a' }));
+    holeRim.rotation.x = -Math.PI / 2; holeRim.position.set(1.15, 0.008, 0);
+    g.add(hole, holeRim);
+    const N = 7, dots = Array.from({ length: N }, () => { const d = dot(); g.add(d); return d; });
+    const red = new THREE.Color('#ff5a4a'), amber = new THREE.Color('#e0a36a');
+    c.update = (t) => {
+      let flash = 0;
+      dots.forEach((d, k) => {
+        const run = t * 0.32 + k / N, u = run % 1, cyc = Math.floor(run);
+        const bad = hash(k * 13 + cyc) < 0.28;
+        const z0 = (hash(k * 7 + cyc * 3) - 0.5) * 1.5;
+        d.material = bad ? badMat : goodMat;
+        let x, y = 0.1, z, sc = 0.055;
+        if (!bad) {
+          if (u < 0.55) { const a = u / 0.55; x = -1.5 + a * 1.65; z = z0 * (1 - a); y += Math.abs(Math.sin(a * 9)) * 0.05; }
+          else if (u < 0.8) { const a = (u - 0.55) / 0.25; x = 0.15 + a; z = 0; }
+          else { const a = (u - 0.8) / 0.2; x = 1.15; z = 0; y = 0.1 - a * 0.25; sc *= 1 - a; }
+        } else if (u < 0.5) { const a = u / 0.5; x = -1.5 + a * 1.5; z = z0 * (1 - a); y += Math.abs(Math.sin(a * 9)) * 0.05; }
+        else if (u < 0.8) { const a = (u - 0.5) / 0.3; x = -a * 0.8; z = 0; y = 0.1 + Math.sin(a * Math.PI) * 0.4; sc *= 1 - a; flash = Math.max(flash, 1 - a * 3); }
+        else { x = -1.5; z = 0; sc = 0; }
+        d.position.set(x, y, z);
+        d.scale.setScalar(Math.max(sc, 1e-3));
+      });
+      archMat.color.copy(amber).lerp(red, Math.max(0, flash));
+    };
+  }
+
+  // 03 · Data: tables with padlocks. Dots land on them; one without the
+  // right key gets turned away by the lock.
+  {
+    const c = cases[2], g = c.inner;
+    const tableTex = paintTex(256, 140, (x, w, h) => {
+      x.fillStyle = '#121822'; x.fillRect(0, 0, w, h);
+      x.fillStyle = '#e0a36a'; x.fillRect(0, 0, w, 26);
+      x.fillStyle = 'rgba(239,233,221,.38)';
+      for (let r = 0; r < 4; r++) for (let k = 0; k < 3; k++) { roundRectPath(x, 12 + k * 82, 38 + r * 25, 64, 10, 5); x.fill(); }
+    });
+    const front = new THREE.MeshBasicMaterial({ map: tableTex });
+    const boxGeo = new THREE.BoxGeometry(0.62, 0.36, 0.44);
+    const bodyGeo = new THREE.BoxGeometry(0.12, 0.1, 0.05), shackleGeo = new THREE.TorusGeometry(0.04, 0.012, 6, 12, Math.PI);
+    const spots = [[-1.0, 0.45], [0, 0.45], [1.0, 0.45], [-0.5, -0.4], [0.5, -0.4]];
+    const tables = spots.map(([x, z]) => {
+      const side = new THREE.MeshStandardMaterial({ color: '#1b2230', metalness: 0.4, roughness: 0.4, emissive: AMBER, emissiveIntensity: 0 });
+      const box = new THREE.Mesh(boxGeo, [side, side, side, side, front, side]);
+      box.position.set(x, 0.18 + (z < 0 ? 0.12 : 0), z);
+      const lockMat = flat('#d9a441', { metalness: 0.7, roughness: 0.35, emissive: '#ff3b2e', emissiveIntensity: 0 });
+      const lock = new THREE.Group();
+      lock.add(new THREE.Mesh(bodyGeo, lockMat));
+      const sh = new THREE.Mesh(shackleGeo, lockMat); sh.position.y = 0.05; lock.add(sh);
+      lock.position.set(0.22, -0.09, 0.245);
+      box.add(lock);
+      g.add(box);
+      return { box, side, lock, lockMat, hit: 0, deny: 0 };
+    });
+    const N = 4, dots = Array.from({ length: N }, () => { const d = dot(); g.add(d); return d; });
+    const last = new Array(N).fill(-1);
+    c.update = (t, dt) => {
+      dots.forEach((d, k) => {
+        const run = t * 0.45 + k / N, u = run % 1, cyc = Math.floor(run);
+        const tb = tables[Math.floor(hash(k * 5 + cyc) * tables.length)];
+        const bad = hash(k * 11 + cyc * 7) < 0.25;
+        d.material = bad ? badMat : goodMat;
+        const top = tb.box.position.y + 0.18 + 0.05;
+        const bx = tb.box.position.x, bz = tb.box.position.z;
+        let y, x = bx, z = bz, sc = 0.05;
+        if (u < 0.5) y = 1.12 - (1.12 - top) * (u / 0.5) ** 2;
+        else if (!bad) { y = top; sc *= Math.max(0, 1 - (u - 0.5) * 5); }
+        else { const a = Math.min(1, (u - 0.5) / 0.3); y = top + Math.sin(a * Math.PI) * 0.35; x = bx + a * 0.5; z = bz + a * 0.3; sc *= 1 - a; }
+        if (u >= 0.5 && last[k] !== cyc) { last[k] = cyc; if (bad) tb.deny = 1; else tb.hit = 1; }
+        d.position.set(x, y, z);
+        d.scale.setScalar(Math.max(sc, 1e-3));
+      });
+      tables.forEach((tb) => {
+        tb.hit = Math.max(0, tb.hit - dt * 1.6);
+        tb.deny = Math.max(0, tb.deny - dt * 1.4);
+        tb.side.emissiveIntensity = tb.hit * 0.6;
+        tb.lockMat.emissiveIntensity = tb.deny * 1.2;
+        tb.lock.rotation.z = Math.sin(t * 40) * tb.deny * 0.35;
+      });
+    };
+  }
+
+  // 04 · Money: coins roll into a safe. Every so often one tries to go
+  // through twice, and a barrier pops up and knocks the copy off the track.
+  {
+    const c = cases[3], g = c.inner;
+    const metal = flat('#2b313c', { metalness: 0.6, roughness: 0.4 });
+    const track = new THREE.Mesh(new THREE.BoxGeometry(2.2, 0.035, 0.22), metal);
+    track.position.set(-0.3, 0.28, 0);
+    g.add(track);
+    [-0.1, 0.1].forEach((z) => { const r = new THREE.Mesh(new THREE.BoxGeometry(2.2, 0.05, 0.02), flat('#5a6170', { metalness: 0.6, roughness: 0.4 })); r.position.set(-0.3, 0.31, z); g.add(r); });
+    [-1.3, -0.3, 0.7].forEach((x) => { const leg = new THREE.Mesh(new THREE.CylinderGeometry(0.025, 0.025, 0.28, 6), metal); leg.position.set(x, 0.14, 0); g.add(leg); });
+    const safe = new THREE.Group();
+    safe.add(new THREE.Mesh(new THREE.BoxGeometry(0.62, 0.72, 0.62), flat('#323a47', { metalness: 0.65, roughness: 0.35 })));
+    const door = new THREE.Mesh(new THREE.CylinderGeometry(0.2, 0.2, 0.04, 24), flat('#454e5e', { metalness: 0.7, roughness: 0.3 }));
+    door.rotation.x = Math.PI / 2; door.position.z = 0.32; safe.add(door);
+    const dial = new THREE.Group();
+    const spokeGeo = new THREE.BoxGeometry(0.03, 0.26, 0.02), gold = flat('#e8b85c', { metalness: 0.8, roughness: 0.3 });
+    for (let k = 0; k < 3; k++) { const sp = new THREE.Mesh(spokeGeo, gold); sp.rotation.z = (k * Math.PI) / 3; dial.add(sp); }
+    dial.position.z = 0.35; safe.add(dial);
+    const slot = new THREE.Mesh(new THREE.BoxGeometry(0.02, 0.26, 0.06), new THREE.MeshBasicMaterial({ color: '#05060a' }));
+    slot.position.set(-0.315, 0.1, 0); safe.add(slot);
+    safe.position.set(1.15, 0.36, 0);
+    g.add(safe);
+    const coinGeo = new THREE.CylinderGeometry(0.11, 0.11, 0.035, 20);
+    coinGeo.rotateX(Math.PI / 2);
+    const makeCoin = () => { const k = new THREE.Group(); k.add(new THREE.Mesh(coinGeo, gold)); g.add(k); return k; };
+    const SPAWNS = [0, 1.4, 2.8], P = 5, SPEED = 0.9, X0 = -1.4, XEND = 0.84;
+    const coins = SPAWNS.map(makeCoin), twin = makeCoin();
+    const barrierMat = new THREE.MeshBasicMaterial({ color: '#ff5a4a' });
+    const barrier = new THREE.Mesh(new THREE.BoxGeometry(0.05, 0.2, 0.2), barrierMat);
+    barrier.position.set(-0.6, 0.3, 0);
+    g.add(barrier);
+    const Y = 0.41, travel = (XEND - X0) / SPEED;
+    const roll = (k, x, y, z, sc) => { k.position.set(x, y, z); k.rotation.z = -(x - X0) / 0.11; k.scale.setScalar(Math.max(sc, 1e-3)); };
+    c.update = (t) => {
+      const tc = t % P;
+      coins.forEach((k, i) => {
+        const age = (tc - SPAWNS[i] + P) % P;
+        if (age < travel) roll(k, X0 + age * SPEED, Y, 0, Math.min(1, age * 5));
+        else if (age < travel + 0.3) roll(k, XEND + (age - travel) * 0.2, Y, 0, 1 - (age - travel) / 0.3);
+        else roll(k, X0, Y, 0, 0);
+      });
+      const ta = (tc - 3.1 + P) % P, hitAt = (-0.65 - X0) / SPEED;
+      if (ta < hitAt) roll(twin, X0 + ta * SPEED, Y, 0, Math.min(1, ta * 5));
+      else if (ta < hitAt + 0.8) {
+        const a = (ta - hitAt) / 0.8;
+        twin.position.set(-0.65 - a * 0.35, Y + Math.sin(a * Math.PI) * 0.25 - a * a * 0.5, a * 0.6);
+        twin.rotation.set(a * 6, a * 3, 0);
+        twin.scale.setScalar(Math.max(1 - a, 1e-3));
+      } else roll(twin, X0, Y, 0, 0);
+      const up = ss(tc, 3.7, 3.82) * (1 - ss(tc, 4.6, 4.8));
+      barrier.scale.y = Math.max(up, 1e-3);
+      barrier.position.y = 0.3 + up * 0.1;
+      dial.rotation.z = t * 0.6;
+    };
+  }
+
+  // 05 · Glue: an automation flow. A pulse runs from node to node; gears turn.
+  {
+    const c = cases[4], g = c.inner;
+    const glyph = (bg, draw) => paintTex(128, 128, (x, w, h) => {
+      x.fillStyle = bg; roundRectPath(x, 0, 0, w, h, 28); x.fill();
+      x.strokeStyle = x.fillStyle = '#10131a'; x.lineWidth = 10; x.lineCap = x.lineJoin = 'round';
+      draw(x, w, h);
+    });
+    const icons = [
+      glyph('#e0a36a', (x) => { x.beginPath(); x.moveTo(72, 18); x.lineTo(38, 70); x.lineTo(64, 70); x.lineTo(54, 110); x.lineTo(90, 56); x.lineTo(64, 56); x.closePath(); x.fill(); }),
+      glyph('#6fb3ff', (x) => { x.font = `800 58px ${BODY}`; x.textAlign = 'center'; x.textBaseline = 'middle'; x.fillText('{ }', 64, 66); }),
+      glyph('#5fd4d4', (x) => { x.beginPath(); x.arc(64, 64, 36, 0, 7); x.moveTo(28, 64); x.lineTo(100, 64); x.moveTo(64, 28); x.bezierCurveTo(40, 50, 40, 78, 64, 100); x.moveTo(64, 28); x.bezierCurveTo(88, 50, 88, 78, 64, 100); x.stroke(); }),
+      glyph('#7ee0a8', (x) => { x.lineWidth = 14; x.beginPath(); x.moveTo(34, 66); x.lineTo(56, 88); x.lineTo(96, 42); x.stroke(); }),
+    ];
+    const at = [[-1.1, 0.5, 0.15], [-0.3, 0.82, -0.25], [0.45, 0.45, 0.25], [1.15, 0.78, -0.15]].map((v) => new THREE.Vector3(...v));
+    const nodeGeo = slabGeometry(0.44, 0.44, 0.11, 0.12, 0.015), nodeMat = flat('#1d2430', { metalness: 0.3, roughness: 0.5 });
+    const nodes = at.map((p, i) => {
+      const n = new THREE.Group();
+      n.add(new THREE.Mesh(nodeGeo, nodeMat));
+      const face = new THREE.Mesh(new THREE.PlaneGeometry(0.34, 0.34), new THREE.MeshBasicMaterial({ map: icons[i], transparent: true }));
+      face.position.z = 0.08; n.add(face);
+      n.position.copy(p);
+      g.add(n);
+      return n;
+    });
+    const tubeMat = flat('#4a5262', { metalness: 0.3, roughness: 0.5 });
+    const links = at.slice(0, -1).map((a, i) => {
+      const b = at[i + 1], mid = a.clone().add(b).multiplyScalar(0.5); mid.y += 0.3;
+      const curve = new THREE.QuadraticBezierCurve3(a.clone().setX(a.x + 0.2), mid, b.clone().setX(b.x - 0.2));
+      g.add(new THREE.Mesh(new THREE.TubeGeometry(curve, 24, 0.016, 6), tubeMat));
+      const pulse = dot(); g.add(pulse);
+      return { curve, pulse };
+    });
+    const gA = gear(0.2, 8, '#e0a36a'), gB = gear(0.13, 6, '#9aa0aa');
+    gA.position.set(-0.55, 0.32, -0.75); gB.position.set(-0.55 + 0.2 + 0.13 + 0.05, 0.46, -0.75);
+    gA.scale.setScalar(0.9); gB.scale.setScalar(0.9);
+    g.add(gA, gB);
+    c.update = (t) => {
+      const ph = (t * 0.9) % (links.length + 1);
+      links.forEach((l, i) => {
+        const u = ph - i, on = u >= 0 && u < 1;
+        l.curve.getPoint(on ? u : 0, l.pulse.position);
+        l.pulse.scale.setScalar(on ? 0.05 : 1e-3);
+      });
+      nodes.forEach((n, i) => {
+        const since = ph - i;
+        const pop = since >= 0 && since < 0.35 ? Math.sin((since / 0.35) * Math.PI) : 0;
+        n.scale.setScalar(1 + pop * 0.15);
+        n.position.y = at[i].y + Math.sin(t * 1.1 + i) * 0.03;
+      });
+      gA.rotation.z = t * 0.8;
+      gB.rotation.z = -t * 0.8 * (0.2 / 0.13) + 0.3;
+    };
+  }
+
+  // 06 · Proof: a pipeline of checks lighting green one by one, then a tick.
+  // Some runs fail at a check: red light, and a cross instead of the tick.
+  {
+    const c = cases[5], g = c.inner;
+    const xs = [-1.1, -0.37, 0.37, 1.1];
+    const pillarGeo = new THREE.BoxGeometry(0.3, 0.42, 0.3), pillarMat = flat('#3d4656', { metalness: 0.35, roughness: 0.5 });
+    const rail = new THREE.Mesh(new THREE.BoxGeometry(2.2, 0.03, 0.03), new THREE.MeshBasicMaterial({ color: '#7a5a3a' }));
+    rail.position.set(0, 0.12, 0.17); g.add(rail);
+    const off = new THREE.Color('#3a3f48'), green = new THREE.Color('#5fe08a'), redC = new THREE.Color('#ff5a4a');
+    const scanMat = new THREE.MeshBasicMaterial({ color: '#ffcf8a', transparent: true, opacity: 0, depthWrite: false });
+    const scanGeo = new THREE.TorusGeometry(0.23, 0.012, 6, 24);
+    const checks = xs.map((x) => {
+      const p = new THREE.Mesh(pillarGeo, pillarMat); p.position.set(x, 0.21, 0); g.add(p);
+      const lampMat = new THREE.MeshBasicMaterial({ color: off.clone() });
+      const lamp = new THREE.Mesh(new THREE.SphereGeometry(0.08, 14, 10), lampMat); lamp.position.set(x, 0.51, 0); g.add(lamp);
+      const scan = new THREE.Mesh(scanGeo, scanMat); scan.rotation.x = Math.PI / 2; scan.position.set(x, 0, 0); scan.visible = false; g.add(scan);
+      return { lampMat, scan };
+    });
+    const badge = new THREE.Group();
+    const badgeMat = new THREE.MeshBasicMaterial({ color: green.clone(), side: THREE.DoubleSide });
+    badge.add(new THREE.Mesh(new THREE.CircleGeometry(0.2, 28), badgeMat));
+    const ink = new THREE.MeshBasicMaterial({ color: '#0d1117' });
+    const tick = new THREE.Group(), cross = new THREE.Group();
+    const bar = (w, x, y, r, parent) => { const m = new THREE.Mesh(new THREE.BoxGeometry(w, 0.05, 0.01), ink); m.position.set(x, y, 0.01); m.rotation.z = r; parent.add(m); };
+    bar(0.12, -0.05, -0.02, -Math.PI / 4, tick); bar(0.22, 0.04, 0.01, Math.PI / 3.6, tick);
+    bar(0.22, 0, 0, Math.PI / 4, cross); bar(0.22, 0, 0, -Math.PI / 4, cross);
+    badge.add(tick, cross);
+    badge.position.set(0, 0.95, 0.1);
+    g.add(badge);
+    const P = 6.5;
+    c.update = (t) => {
+      const cyc = Math.floor(t / P), tc = t % P;
+      const failAt = hash(cyc * 17) < 0.3 ? 2 : -1;
+      let showing = -1;
+      checks.forEach((ck, k) => {
+        const s0 = 0.4 + k * 0.9, s1 = s0 + 0.7;
+        const reached = failAt < 0 || k <= failAt;
+        if (reached && tc >= s0 && tc < s1) { showing = k; ck.scan.position.y = 0.04 + ((tc - s0) / 0.7) * 0.46; }
+        const done = reached && tc >= s1;
+        ck.lampMat.color.copy(done ? (k === failAt ? redC : green) : off);
+      });
+      checks.forEach((ck, k) => { ck.scan.visible = k === showing; });
+      scanMat.opacity = showing >= 0 ? 0.9 : 0;
+      const end = failAt < 0 ? 0.4 + 4 * 0.9 : 0.4 + (failAt + 1) * 0.9;
+      const pop = ss(tc, end, end + 0.35) * (1 - ss(tc, P - 0.5, P - 0.1));
+      badge.scale.setScalar(Math.max(pop, 1e-3));
+      badgeMat.color.copy(failAt < 0 ? green : redC);
+      tick.visible = failAt < 0; cross.visible = failAt >= 0;
+      badge.rotation.y = Math.sin(t * 1.2) * 0.25;
+    };
+  }
+
+  // The dots that fall from the open case to the layer below, and a warm
+  // light inside the open case.
+  const flowDots = Array.from({ length: 6 }, () => { const d = dot(); d.visible = false; tower.add(d); return d; });
+  const caseLight = low ? null : new THREE.PointLight('#ffe2bd', 0, 5.5, 2);
+  if (caseLight) tower.add(caseLight);
+
   /* ----- what can be pointed at and clicked ----- */
 
   // Each pickable root carries { kind, label, ... }. Raycasts walk up from the
@@ -1964,18 +2345,61 @@ export async function createWorld(canvas, {
       });
     }
 
-    // Stops 3 and 4: light up the layer the camera is looking at.
-    if (p > S.stack - 0.8 && p < S.stack + 2.4) {
-      slabs.forEach((s) => {
+    // The stack: the layer at the camera opens into its glass case; the ones
+    // above lift away and the ones below sink to make room.
+    const LAST = slabs.length - 1;
+    if (p > S.stack - 1.6 && p < S.stack + LAST + 1.6) {
+      const f = THREE.MathUtils.clamp(p - S.stack, 0, LAST);
+      const out = Math.max(S.stack - p, p - (S.stack + LAST), 0);
+      const w = 1 - THREE.MathUtils.smoothstep(out, 0, 0.85);
+      let lightY = null;
+      slabs.forEach((s, j) => {
+        const d = f - j, c = cases[j];
+        const shift = w * (2.3 * THREE.MathUtils.smoothstep(d, 0, 1) - 0.7 * THREE.MathUtils.smoothstep(-d, 0, 1));
+        const want = w * (1 - THREE.MathUtils.smoothstep(Math.abs(d), 0.12, 0.7));
+        c.open += (want - c.open) * damp(dt, 5);
         s.flash = Math.max(0, (s.flash || 0) - dt * 0.6);
         const pk = s.group.userData.pick;
-        const near = Math.max(
-          1 - THREE.MathUtils.smoothstep(Math.abs(camTgt.y - s.y), 0.3, 1.6),
-          s.flash, pk === hover || pk === focusPick ? 0.8 : 0);
+        const near = Math.max(c.open * 0.45, s.flash, pk === hover || pk === focusPick ? 0.8 : 0);
         s.mat.emissiveIntensity = lerp(s.mat.emissiveIntensity, near * 0.22, damp(dt, 6));
         s.edgeMat.opacity = lerp(s.edgeMat.opacity, 0.35 + near * 0.65, damp(dt, 6));
-        s.group.position.y = s.y + Math.sin(t * 0.8 + s.phase) * 0.05;
+        s.group.position.y = s.y + shift + Math.sin(t * 0.8 + s.phase) * 0.05 * (1 - c.open);
+        const o = c.open, vis = o > 0.01;
+        c.root.visible = vis;
+        if (vis) {
+          const pop = 1 - (1 - o) ** 3;
+          c.shell.scale.set(1, Math.max(pop, 1e-3), 1);
+          c.inner.scale.setScalar(Math.max(THREE.MathUtils.smoothstep(o, 0.25, 1), 1e-3));
+          c.glassMat.opacity = 0.09 * o;
+          c.rimMat.opacity = 0.75 * o;
+          c.update(t, dt);
+          if (o > 0.5) lightY = s.group.position.y;
+        } else if (c.shell.scale.y > 1e-3) {
+          c.shell.scale.set(1, 1e-3, 1);
+          c.inner.scale.setScalar(1e-3);
+        }
       });
+      beam.visible = w < 0.15;
+      if (caseLight) {
+        caseLight.intensity = lightY == null ? 0 : 7 * w;
+        if (lightY != null) caseLight.position.set(0, lightY + 1.7, 0.9);
+      }
+      // Dots fall from the open case to the layer below.
+      const a = Math.round(f);
+      const showFlow = w > 0.4 && a < LAST && Math.abs(f - a) < 0.3;
+      flowDots.forEach((dd, k) => {
+        dd.visible = showFlow;
+        if (!showFlow) return;
+        const top = slabs[a].group.position.y - 0.3, bottom = slabs[a + 1].group.position.y + SLAB_TOP + 0.05;
+        const u = (t * 0.55 + k / flowDots.length) % 1;
+        dd.position.set((hash(k * 3) - 0.5) * 0.5, top + (bottom - top) * u * u, (hash(k * 9) - 0.5) * 0.4);
+        dd.scale.setScalar(0.04 * Math.sin(Math.PI * u) + 1e-3);
+      });
+    } else if (!beam.visible) {
+      beam.visible = true;
+      slabs.forEach((s, j) => { s.group.position.y = s.y; cases[j].open = 0; cases[j].root.visible = false; cases[j].shell.scale.set(1, 1e-3, 1); cases[j].inner.scale.setScalar(1e-3); });
+      flowDots.forEach((dd) => { dd.visible = false; });
+      if (caseLight) caseLight.intensity = 0;
     }
 
     // Stop 5: the beam turns; a click makes it race and flare.
