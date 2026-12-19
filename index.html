@@ -81,6 +81,7 @@
 
 <nav class="rail" aria-label="Sections of this page">
   <a href="#top"><span>Intro</span></a>
+  <a href="#journey"><span>Idea to launch</span></a>
   <a href="#apps"><span>Apps</span></a>
   <a href="#websites"><span>Websites</span></a>
   <a href="#stack"><span>Stack</span></a>
@@ -130,6 +131,52 @@
       <span>Android apps</span><span>iPhone apps</span><span>Websites</span><span>Flutter</span><span>React Native</span><span>Expo</span><span>SvelteKit</span><span>Supabase</span><span>PostgreSQL</span><span>Cloudflare Workers</span><span>Payments</span><span>n8n</span>
     </div>
   </div>
+
+  <!-- Idea to launch: the intro's sentence, one step per island in the 3D world. -->
+  <section class="scene scene-journey" id="journey" data-stops="5" aria-labelledby="journey-title">
+    <div class="wrap">
+      <div class="step">
+        <div class="panel reveal">
+          <p class="eyebrow">01 &middot; Concept</p>
+          <h2 id="journey-title">It starts with an idea.</h2>
+          <p>Yours, or one we shape together. I take it from concept to reality.</p>
+        </div>
+      </div>
+      <div class="step">
+        <div class="panel reveal">
+          <p class="eyebrow">02 &middot; Design</p>
+          <h2>Then I design it.</h2>
+          <p>The user experience first: the screens, the flow, how it should feel in your hand.</p>
+        </div>
+      </div>
+      <div class="step">
+        <div class="panel reveal">
+          <p class="eyebrow">03 &middot; Build</p>
+          <h2>I build it, end to end.</h2>
+          <p>The app, the website and the technology underneath, one person, one codebase.</p>
+        </div>
+      </div>
+      <div class="step">
+        <div class="panel reveal">
+          <p class="eyebrow">04 &middot; Launch</p>
+          <h2>I launch it.</h2>
+          <p>Deployment, Google Play, the App Store and the live site. Out in the world, not on my laptop.</p>
+        </div>
+      </div>
+      <div class="step">
+        <div class="panel panel-commits reveal">
+          <p class="eyebrow">05 &middot; Improve</p>
+          <h2>And I keep improving it.</h2>
+          <p>Ownership doesn't stop at launch. Here's my last year on GitHub, one square a day:</p>
+          <figure class="commits" data-src="assets/github.json">
+            <div class="commits-grid" role="img" aria-label="GitHub contributions over the last year"></div>
+            <figcaption><b class="commits-total">2,422</b> contributions in the last year <span class="commits-scale" aria-hidden="true">Less <i></i><i></i><i></i><i></i><i></i> More</span></figcaption>
+          </figure>
+          <p class="actions"><a class="btn btn-quiet" href="https://github.com/victor-folorunso" target="_blank" rel="noopener">View GitHub &nearr;</a></p>
+        </div>
+      </div>
+    </div>
+  </section>
 
   <section class="scene" id="apps" data-stops="1">
     <div class="wrap">
@@ -268,10 +315,37 @@
           <a class="btn" href="mailto:victorfolorunsoofficial@gmail.com">victorfolorunsoofficial@gmail.com</a>
           <a class="btn btn-quiet" href="https://github.com/victor-folorunso" target="_blank" rel="noopener">github.com/victor-folorunso</a>
         </p>
+        <p class="cottage-link"><button type="button" data-gallery>Off the clock: peek inside my cottage</button></p>
       </div>
     </div>
   </section>
 </main>
+
+<!-- The cottage's photo gallery. Placeholders for now: replace each <div class="ph"> with
+     <img src="assets/gallery/your-photo.jpg" alt="what's in it" loading="lazy">, and edit the caption. -->
+<dialog class="gallery" aria-labelledby="gallery-title">
+  <div class="gallery-head">
+    <div>
+      <p class="eyebrow">The cottage</p>
+      <h2 id="gallery-title">I'm not a nerd. Welcome to my cottage.</h2>
+    </div>
+    <button type="button" class="gallery-close" aria-label="Close the gallery">&times;</button>
+  </div>
+  <div class="gallery-strip" tabindex="0" aria-label="Photos">
+    <figure><div class="ph" style="--h:28"></div><figcaption>Photo coming soon</figcaption></figure>
+    <figure><div class="ph" style="--h:200"></div><figcaption>Photo coming soon</figcaption></figure>
+    <figure><div class="ph" style="--h:150"></div><figcaption>Photo coming soon</figcaption></figure>
+    <figure><div class="ph" style="--h:330"></div><figcaption>Photo coming soon</figcaption></figure>
+    <figure><div class="ph" style="--h:12"></div><figcaption>Photo coming soon</figcaption></figure>
+    <figure><div class="ph" style="--h:260"></div><figcaption>Photo coming soon</figcaption></figure>
+    <figure><div class="ph" style="--h:95"></div><figcaption>Photo coming soon</figcaption></figure>
+    <figure><div class="ph" style="--h:300"></div><figcaption>Photo coming soon</figcaption></figure>
+  </div>
+  <div class="gallery-nav">
+    <button type="button" data-dir="-1" aria-label="Previous photos">&larr;</button>
+    <button type="button" data-dir="1" aria-label="Next photos">&rarr;</button>
+  </div>
+</dialog>
 
 <footer class="site-foot">
   <div class="wrap">

@@ -4,13 +4,16 @@
   A dusk sea of floating islands. Scrolling flies the camera from stop to
   stop, one stop per section of the page:
 
-    0  hero      a living, iridescent blob over the water (the idea)
-    1  apps      a row of phones, one per app
-    2  websites  browser windows with each site's screenshot
-    3  stack     a tower of layers, seen from the top (screens) ...
-    4            ... down to the bottom (testing)
-    5  how       a lighthouse sweeping the dark (checking, not trusting)
-    6  contact   sunrise
+    0     hero      a living, iridescent blob over the water
+    1-5   journey   idea to launch, one small island each: a person with a
+                    light bulb, a sketch on an easel, blocks building a
+                    phone, a rocket lifting off, gears and growing bars
+    6     apps      a row of phones, one per app
+    7     websites  browser windows with each site's screenshot
+    8     stack     a tower of layers, seen from the top (screens) ...
+    9               ... down to the bottom (testing)
+    10    how       a lighthouse sweeping the dark (checking, not trusting)
+    11    contact   sunrise, a dinosaur, and the cottage (photo gallery)
 
   The page text is ordinary HTML on top of this canvas; nothing here is
   needed to read the site. home.js decides whether to load this file at all
@@ -108,18 +111,32 @@ const PRESETS = {
 // side: how much of the room to the right of the text panel the scene moves
 // into (1 = centred in that room, 0 = centred on the screen). The room itself
 // comes from the page: getTextEdge() says where the words end.
-const KEYS = [
-  { pos: [0.9, 3.7, 8.6], tgt: [0.9, 3.1, 0], side: 0.85, sky: 'dusk' },
-  { pos: [0, 4.3, -20.6], tgt: [0, 3.7, -30], side: 1, sky: 'twilight' },
-  { pos: [1.5, 4.95, -48.8], tgt: [0, 4.2, -58], side: 1, sky: 'evening' },
-  { pos: [7.2, 12.6, -79.4], tgt: [0, 10.0, -88], side: 0.92, sky: 'night' },
-  { pos: [7.2, 3.8, -79.4], tgt: [0, 2.4, -88], side: 0.92, sky: 'night' },
-  { pos: [3.5, 6.5, -101], tgt: [-7, 3.6, -118], side: 0.85, sky: 'night' },
-  { pos: [0, 3.4, -128], tgt: [0, 5.2, -200], side: 0, sky: 'dawn' },
-];
+// The journey's five islands (x, island height, z), between the blob and the apps.
+const STORY_AT = [[0.4, 1.6, -15], [1.6, 1.9, -24], [0.2, 1.6, -33], [1.8, 1.7, -42], [0.4, 1.9, -51]];
+// phoneFar: on phones the camera stands this much further back, so the small scene fits above the text.
+const storyKey = ([x, y, z], sky) => ({ pos: [x + 2.3, y + 3.3, z + 7.2], tgt: [x, y + 1.45, z], side: 1, sky, phoneFar: 1.55 });
 
-// Where the dinosaur lives: on its own island, just right of the blob.
-const DINO_AT = [3.2, -8.0];
+// Everything after the journey sits this much further down the sea.
+const KEYS = [
+  { pos: [0, 3.7, 8.6], tgt: [0, 3.1, 0], side: 0.85, sky: 'dusk' },
+  storyKey(STORY_AT[0], 'dusk'),
+  storyKey(STORY_AT[1], 'dusk'),
+  storyKey(STORY_AT[2], 'twilight'),
+  storyKey(STORY_AT[3], 'twilight'),
+  storyKey(STORY_AT[4], 'twilight'),
+  { pos: [0, 4.3, -66.6], tgt: [0, 3.7, -76], side: 1, sky: 'twilight' },
+  { pos: [1.5, 4.95, -94.8], tgt: [0, 4.2, -104], side: 1, sky: 'evening' },
+  { pos: [7.2, 12.6, -125.4], tgt: [0, 10.0, -134], side: 0.92, sky: 'night' },
+  { pos: [7.2, 3.8, -125.4], tgt: [0, 2.4, -134], side: 0.92, sky: 'night' },
+  { pos: [3.5, 6.5, -147], tgt: [-7, 3.6, -164], side: 0.85, sky: 'night' },
+  { pos: [0, 3.4, -174], tgt: [0, 5.2, -246], side: 0, sky: 'dawn' },
+];
+// Stop numbers, by name.
+const S = { story: 1, apps: 6, sites: 7, stack: 8, how: 10, contact: 11 };
+
+// At the sunrise: the dinosaur on the right, the cottage on the left.
+const DINO_AT = [3.3, -189];
+const COTTAGE_AT = [-3.5, -189];
 
 const AMBER = new THREE.Color('#e0a36a');
 
@@ -342,8 +359,8 @@ export async function createWorld(canvas, {
 
   /* ----- water ----- */
 
-  const seg = low ? 120 : 220;
-  const waterGeo = new THREE.PlaneGeometry(320, 320, seg, seg);
+  const seg = low ? 140 : 260;
+  const waterGeo = new THREE.PlaneGeometry(420, 420, seg, seg);
   waterGeo.rotateX(-Math.PI / 2);
   const water = new THREE.Mesh(waterGeo, new THREE.ShaderMaterial({
     uniforms: U,
@@ -387,7 +404,7 @@ export async function createWorld(canvas, {
         #include <colorspace_fragment>
       }`,
   }));
-  water.position.z = -60;
+  water.position.z = -90;
   water.frustumCulled = false;
   scene.add(water);
 
@@ -468,17 +485,17 @@ export async function createWorld(canvas, {
     for (let i = 0; i <= 80; i++) pathPoints.push(tmp.getPoint(i / 80));
     for (const k of KEYS) pathPoints.push(new THREE.Vector3(...k.tgt));
   }
-  const reserved = [[DINO_AT[0], DINO_AT[1], 2.4]];
+  const reserved = [[DINO_AT[0], DINO_AT[1], 2.4], [COTTAGE_AT[0], COTTAGE_AT[1], 2.6], ...STORY_AT.map(([x, , z]) => [x, z, 2.4])];
   const clearOf = (x, z, r) =>
     pathPoints.every((p) => Math.hypot(p.x - x, p.z - z) > r + 4.5) &&
     reserved.every(([rx, rz, rr]) => Math.hypot(rx - x, rz - z) > r + rr + 1.5);
 
   const rand = rng(7);
-  const wanted = low ? 12 : 24;
+  const wanted = low ? 15 : 30;
   for (let tries = 0, made = 0; made < wanted && tries < 600; tries++) {
     const r = 0.9 + rand() * 2.1;
     const x = (rand() - 0.5) * 56;
-    const z = 12 - rand() * 160;
+    const z = 12 - rand() * 205;
     if (!clearOf(x, z, r)) continue;
     addIsland(x, 1.2 + rand() * 6.5, z, r, made * 3.1 + 1, rand);
     made++;
@@ -635,7 +652,7 @@ export async function createWorld(canvas, {
 
   const dino = new THREE.Group();
   dino.position.set(DINO_AT[0], 0.58, DINO_AT[1]);
-  dino.rotation.y = -0.95; // three-quarters on, looking out towards the reader
+  dino.rotation.y = -2.2; // looking across at the cottage and the reader
   scene.add(dino);
   const dinoMat = new THREE.MeshStandardMaterial({ color: '#8fc29a', flatShading: true, roughness: 0.7, metalness: 0.05, emissive: '#1d3326', emissiveIntensity: 0.6 });
   const dinoDark = new THREE.MeshStandardMaterial({ color: '#5f9373', flatShading: true, roughness: 0.8 });
@@ -699,7 +716,7 @@ export async function createWorld(canvas, {
   /* ----- stop 1: the apps, as phones ----- */
 
   const appsGroup = new THREE.Group();
-  appsGroup.position.set(0, 3.7, -30);
+  appsGroup.position.set(0, 3.7, -76);
   scene.add(appsGroup);
 
   const phoneBody = slabGeometry(0.82, 1.66, 0.13, 0.06, 0.02);
@@ -782,7 +799,7 @@ export async function createWorld(canvas, {
   /* ----- stop 2: the websites, as browser windows ----- */
 
   const sitesGroup = new THREE.Group();
-  sitesGroup.position.set(0, 4.2, -58);
+  sitesGroup.position.set(0, 4.2, -104);
   sitesGroup.rotation.y = Math.atan2(1.4, 8.4);
   scene.add(sitesGroup);
 
@@ -841,10 +858,10 @@ export async function createWorld(canvas, {
   /* ----- stops 3 and 4: the stack, a tower of layers ----- */
 
   const tower = new THREE.Group();
-  tower.position.set(0, 0, -88);
+  tower.position.set(0, 0, -134);
   tower.rotation.y = Math.atan2(7.2, 8.6);
   scene.add(tower);
-  addIsland(0, 0.15, -88, 4.2, 99, rng(99), { trees: false, bob: false });
+  addIsland(0, 0.15, -134, 4.2, 99, rng(99), { trees: false, bob: false });
 
   const slabGeo = slabGeometry(3.6, 2.4, 0.28, 0.45, 0.05);
   slabGeo.rotateX(-Math.PI / 2);
@@ -907,10 +924,10 @@ export async function createWorld(canvas, {
   /* ----- stop 5: the lighthouse ----- */
 
   const lighthouse = new THREE.Group();
-  lighthouse.position.set(-7, 0, -118);
+  lighthouse.position.set(-7, 0, -164);
   let lampMat, coneMat;
   scene.add(lighthouse);
-  addIsland(-7, 0.2, -118, 3.2, 41, rng(41), { trees: true, bob: false });
+  addIsland(-7, 0.2, -164, 3.2, 41, rng(41), { trees: true, bob: false });
   {
     const towerGeo = new THREE.CylinderGeometry(0.42, 0.68, 4.2, 12, 6);
     const p = towerGeo.attributes.position;
@@ -971,19 +988,19 @@ export async function createWorld(canvas, {
   }
   if (!low) {
     const lamp = new THREE.PointLight('#ffcf8a', 40, 26, 2);
-    lamp.position.set(-7, 5.4, -118);
+    lamp.position.set(-7, 5.4, -164);
     scene.add(lamp);
   }
 
   /* ----- fireflies everywhere ----- */
 
-  const FF = low ? 160 : 420;
+  const FF = low ? 200 : 520;
   const ffPos = new Float32Array(FF * 3), ffSeed = new Float32Array(FF);
   const fr = rng(3);
   for (let i = 0; i < FF; i++) {
     ffPos[i * 3] = (fr() - 0.5) * 34;
     ffPos[i * 3 + 1] = 0.6 + fr() * 11;
-    ffPos[i * 3 + 2] = 12 - fr() * 145;
+    ffPos[i * 3 + 2] = 12 - fr() * 195;
     ffSeed[i] = fr();
   }
   const ffGeo = new THREE.BufferGeometry();
@@ -1115,7 +1132,7 @@ export async function createWorld(canvas, {
   cometTail.frustumCulled = cometTail2.frustumCulled = cometHead.frustumCulled = false;
   scene.add(comet);
   // Low over the horizon ahead of the night stops (stack and lighthouse), its tail up and to the right.
-  const cometState = { pos: new THREE.Vector3(-225, 38, -350), dir: new THREE.Vector3(0.64, 0.55, -0.48).normalize(), flare: 0 };
+  const cometState = { pos: new THREE.Vector3(-225, 38, -396), dir: new THREE.Vector3(0.64, 0.55, -0.48).normalize(), flare: 0 };
   const dustDir = new THREE.Vector3(0.74, 0.32, -0.56).normalize();
 
   const stars = [];
@@ -1145,6 +1162,373 @@ export async function createWorld(canvas, {
   }
   const sr = rng(77);
 
+  /* ----- stops 1-5: from idea to launch, one island each ----- */
+
+  const story = []; // per island: { group, baseY, phase }
+  const TOP = 0.5;  // the island's surface, in its own coordinates
+  function storyIsland(i) {
+    const [x, y, z] = STORY_AT[i];
+    const g = addIsland(x, y, z, 2.0, 200 + i * 7, rng(200 + i), { trees: false, bob: false });
+    story.push({ group: g, baseY: y, phase: i * 1.3 });
+    return g;
+  }
+  const flat = (color, extra = {}) => new THREE.MeshStandardMaterial({ color, flatShading: true, roughness: 0.75, ...extra });
+  const faceCam = Math.atan2(2.3, 7.2); // turn things towards the camera's side
+  const storyToy = [0, 0, 0, 0, 0];     // click reactions, each fading from 1 to 0
+
+  // 1 · Concept: a person with a light bulb
+  const ideaIsland = storyIsland(0);
+  const person = new THREE.Group();
+  person.position.set(-0.25, TOP, 0.15);
+  person.rotation.y = faceCam;
+  ideaIsland.add(person);
+  {
+    const skin = flat('#7a4b33'), shirt = flat('#e0a36a'), dark = flat('#2b3140');
+    const legGeo = new THREE.CylinderGeometry(0.075, 0.068, 0.56, 7);
+    [-0.09, 0.09].forEach((x) => { const l = new THREE.Mesh(legGeo, dark); l.position.set(x, 0.28, 0); person.add(l); });
+    const torso = new THREE.Mesh(new THREE.CapsuleGeometry(0.17, 0.3, 3, 8), shirt);
+    torso.position.y = 0.88; person.add(torso);
+    const headM = new THREE.Mesh(new THREE.SphereGeometry(0.15, 10, 8), skin);
+    headM.position.y = 1.31; person.add(headM);
+    const armGeo = new THREE.CapsuleGeometry(0.048, 0.34, 3, 6);
+    armGeo.translate(0, -0.21, 0); // pivot at the shoulder
+    const armL = new THREE.Mesh(armGeo, shirt); armL.position.set(-0.21, 1.06, 0); armL.rotation.z = -0.12; person.add(armL);
+    const armR = new THREE.Mesh(armGeo, shirt); armR.position.set(0.21, 1.06, 0); armR.rotation.z = 2.8; person.add(armR); // "eureka!"
+  }
+  const bulb = new THREE.Group();
+  bulb.position.set(0.05, TOP + 2.05, 0.15);
+  ideaIsland.add(bulb);
+  const bulbMat = new THREE.MeshStandardMaterial({ color: '#fff4cf', emissive: '#ffcf6a', emissiveIntensity: 0, roughness: 0.2, transparent: true, opacity: 0.92 });
+  bulb.add(new THREE.Mesh(new THREE.SphereGeometry(0.23, 16, 12), bulbMat));
+  {
+    const neckM = new THREE.Mesh(new THREE.CylinderGeometry(0.1, 0.08, 0.16, 10), flat('#9aa0aa', { metalness: 0.6, roughness: 0.4 }));
+    neckM.position.y = -0.26; bulb.add(neckM);
+  }
+  const bulbHalo = new THREE.Sprite(new THREE.SpriteMaterial({ map: glowTex, color: '#ffcf6a', blending: THREE.AdditiveBlending, depthWrite: false, transparent: true, opacity: 0 }));
+  bulbHalo.scale.setScalar(2.2);
+  bulb.add(bulbHalo);
+  const rays = new THREE.Group();
+  {
+    const rayGeo = new THREE.BoxGeometry(0.03, 0.16, 0.03);
+    rayGeo.translate(0, 0.42, 0);
+    const rayMat = new THREE.MeshBasicMaterial({ color: '#ffd98a', transparent: true, opacity: 0 });
+    for (let i = 0; i < 8; i++) { const r = new THREE.Mesh(rayGeo, rayMat); r.rotation.z = (i / 8) * Math.PI * 2; rays.add(r); }
+    rays.userData.mat = rayMat;
+  }
+  bulb.add(rays);
+
+  // 2 · Design: a sketch drawing itself on an easel
+  const designIsland = storyIsland(1);
+  const board = new THREE.Group();
+  board.position.set(0, TOP + 1.15, 0);
+  board.rotation.set(-0.06, faceCam, 0);
+  designIsland.add(board);
+  const SKW = Math.round(640 * texScale), SKH = Math.round(440 * texScale);
+  const sketch = canvasTexture(SKW, SKH);
+  sketch.tex.anisotropy = maxAniso;
+  {
+    board.add(new THREE.Mesh(slabGeometry(2.1, 1.45, 0.06, 0.05, 0.012), phoneMat));
+    const paper = new THREE.Mesh(screenGeometry(2.0, 1.35, 0.04), new THREE.MeshBasicMaterial({ map: sketch.tex }));
+    paper.position.z = 0.04;
+    board.add(paper);
+    const wood = flat('#8a5a3a');
+    const legGeo = new THREE.CylinderGeometry(0.03, 0.03, 1.7, 5);
+    [[-0.62, 0.1], [0.62, 0.1]].forEach(([x, rz]) => {
+      const l = new THREE.Mesh(legGeo, wood); l.position.set(x, -0.55, -0.08); l.rotation.set(0.1, 0, x > 0 ? -rz : rz); board.add(l);
+    });
+    const back = new THREE.Mesh(legGeo, wood); back.position.set(0, -0.5, -0.45); back.rotation.x = -0.4; board.add(back);
+  }
+  const pencil = new THREE.Group();
+  {
+    const body = new THREE.Mesh(new THREE.CylinderGeometry(0.035, 0.035, 0.42, 6), flat('#f2b544'));
+    body.position.y = 0.26;
+    const tip = new THREE.Mesh(new THREE.ConeGeometry(0.035, 0.1, 6), flat('#3a2a20'));
+    tip.rotation.x = Math.PI; tip.position.y = 0.02;
+    pencil.add(body, tip);
+    pencil.rotation.set(0.5, 0, -0.5);
+  }
+  board.add(pencil);
+  // The sketch: two wireframe screens and an arrow, as polylines in canvas pixels (640 x 440).
+  const box = (x, y, w, h) => [[x, y], [x + w, y], [x + w, y + h], [x, y + h], [x, y]];
+  const SKETCH = [
+    box(70, 40, 170, 360), [[90, 88], [220, 88]], box(95, 108, 120, 90), [[95, 222], [215, 222]], [[95, 244], [190, 244]], [[95, 266], [205, 266]], box(110, 318, 90, 34),
+    [[268, 220], [360, 220]], [[344, 204], [362, 220], [344, 236]],
+    box(390, 40, 170, 360), box(410, 78, 60, 60), box(480, 78, 60, 60), box(410, 148, 60, 60), box(480, 148, 60, 60), [[410, 238], [540, 238]], [[410, 260], [510, 260]], box(420, 318, 110, 34),
+  ];
+  const sketchLen = SKETCH.reduce((a, pl) => a + pl.slice(1).reduce((b, q, k) => b + Math.hypot(q[0] - pl[k][0], q[1] - pl[k][1]), 0), 0);
+  let sketchDrawn = -1;
+  const sketchTip = [70, 40];
+  function drawSketch(k) {
+    const { ctx } = sketch, sx = SKW / 640, sy = SKH / 440;
+    ctx.fillStyle = '#f4ecdc'; ctx.fillRect(0, 0, SKW, SKH);
+    ctx.strokeStyle = 'rgba(80,110,160,0.12)'; ctx.lineWidth = 1;
+    for (let x = 0; x < 640; x += 32) { ctx.beginPath(); ctx.moveTo(x * sx, 0); ctx.lineTo(x * sx, SKH); ctx.stroke(); }
+    for (let y = 0; y < 440; y += 32) { ctx.beginPath(); ctx.moveTo(0, y * sy); ctx.lineTo(SKW, y * sy); ctx.stroke(); }
+    let left = k * sketchLen;
+    ctx.lineCap = 'round'; ctx.lineJoin = 'round'; ctx.lineWidth = 4.5 * sx;
+    for (const pl of SKETCH) {
+      if (left <= 0) break;
+      ctx.strokeStyle = pl.length === 3 && pl[0][0] === 344 || pl[0][0] === 268 ? '#d9822b' : '#2b2f3a';
+      ctx.beginPath(); ctx.moveTo(pl[0][0] * sx, pl[0][1] * sy);
+      for (let q = 1; q < pl.length && left > 0; q++) {
+        const [ax, ay] = pl[q - 1], [bx, by] = pl[q];
+        const seg = Math.hypot(bx - ax, by - ay), f = Math.min(1, left / seg);
+        const ex = ax + (bx - ax) * f, ey = ay + (by - ay) * f;
+        ctx.lineTo(ex * sx, ey * sy);
+        sketchTip[0] = ex; sketchTip[1] = ey;
+        left -= seg;
+      }
+      ctx.stroke();
+    }
+    sketch.tex.needsUpdate = true;
+  }
+  drawSketch(0);
+
+  // 3 · Build: blocks flying together into a phone
+  const buildIsland = storyIsland(2);
+  const build = new THREE.Group();
+  build.position.set(0, TOP + 1.12, 0);
+  build.rotation.y = faceCam;
+  buildIsland.add(build);
+  const BCOLS = 3, BROWS = 6, BS = 0.27;
+  const blocks = new THREE.InstancedMesh(new THREE.BoxGeometry(BS * 0.94, BS * 0.94, 0.16), flat('#ffffff', { roughness: 0.5 }), BCOLS * BROWS);
+  const blockData = [];
+  {
+    const br = rng(61), pal = ['#7d9bff', '#e0a36a', '#3dbe8b', '#b48cff', '#ffd23f'].map((c) => new THREE.Color(c));
+    for (let r = 0; r < BROWS; r++) for (let c = 0; c < BCOLS; c++) {
+      const j = r * BCOLS + c;
+      const a = br() * Math.PI * 2, d = 0.7 + br() * 1.1;
+      blockData.push({
+        to: new THREE.Vector3((c - 1) * BS, (r - 2.5) * BS, 0),
+        from: new THREE.Vector3(Math.cos(a) * d, -1.0 + br() * 0.25, Math.sin(a) * d * 0.7),
+        rot: new THREE.Quaternion().setFromEuler(new THREE.Euler(br() * 3, br() * 3, br() * 3)),
+        delay: (BROWS - 1 - r) / BROWS * 0.5 + br() * 0.15,
+      });
+      blocks.setColorAt(j, pal[j % pal.length]);
+    }
+  }
+  build.add(blocks);
+  const buildScreen = canvasTexture(Math.round(420 * texScale), Math.round(884 * texScale));
+  drawPhone(buildScreen.ctx, buildScreen.c.width, buildScreen.c.height, { name: 'Your app', accent: '#e0a36a', label: 'Built' }, null);
+  buildScreen.tex.needsUpdate = true;
+  const buildScreenMat = new THREE.MeshBasicMaterial({ map: buildScreen.tex, transparent: true, opacity: 0 });
+  {
+    const scr = new THREE.Mesh(screenGeometry(BS * 3, BS * 6, 0.08), buildScreenMat);
+    scr.position.z = 0.085;
+    build.add(scr);
+  }
+  const _bm = new THREE.Matrix4(), _bq = new THREE.Quaternion(), _bp = new THREE.Vector3(), _bs = new THREE.Vector3(1, 1, 1), _qi = new THREE.Quaternion();
+  let buildShown = -1;
+  function placeBlocks(a) {
+    blockData.forEach((b, j) => {
+      let k = THREE.MathUtils.clamp(a * 1.6 - b.delay, 0, 1);
+      k = 1 - Math.pow(1 - k, 3);
+      _bp.lerpVectors(b.from, b.to, k);
+      _bp.y += Math.sin(Math.PI * k) * 0.5;
+      _bq.slerpQuaternions(b.rot, _qi, k);
+      blocks.setMatrixAt(j, _bm.compose(_bp, _bq, _bs));
+    });
+    blocks.instanceMatrix.needsUpdate = true;
+    buildScreenMat.opacity = THREE.MathUtils.smoothstep(a, 0.88, 1);
+  }
+  placeBlocks(0);
+
+  // 4 · Launch: a rocket on its pad
+  const launchIsland = storyIsland(3);
+  const RED = flat('#b5523b'), CREAM = flat('#efe6d6');
+  {
+    const pad = new THREE.Mesh(new THREE.CylinderGeometry(0.6, 0.7, 0.12, 10), flat('#2a2c33'));
+    pad.position.y = TOP + 0.06;
+    launchIsland.add(pad);
+  }
+  const rocket = new THREE.Group();
+  rocket.position.y = TOP + 0.12;
+  launchIsland.add(rocket);
+  {
+    const body = new THREE.Mesh(new THREE.CylinderGeometry(0.2, 0.22, 1.05, 12), CREAM); body.position.y = 0.62;
+    const nose = new THREE.Mesh(new THREE.ConeGeometry(0.2, 0.45, 12), RED); nose.position.y = 1.37;
+    const win = new THREE.Mesh(new THREE.CylinderGeometry(0.085, 0.085, 0.03, 14), new THREE.MeshStandardMaterial({ color: '#2a4a7a', emissive: '#3b6fd1', emissiveIntensity: 0.5, roughness: 0.2 }));
+    win.rotation.x = Math.PI / 2; win.position.set(0, 0.85, 0.2);
+    const nozzle = new THREE.Mesh(new THREE.CylinderGeometry(0.12, 0.16, 0.12, 10), flat('#2a2c33')); nozzle.position.y = 0.04;
+    rocket.add(body, nose, win, nozzle);
+    const finGeo = new THREE.BoxGeometry(0.04, 0.34, 0.26);
+    for (let i = 0; i < 3; i++) {
+      const fin = new THREE.Mesh(finGeo, RED);
+      const a = i * (Math.PI * 2 / 3) + 0.4;
+      fin.position.set(Math.sin(a) * 0.24, 0.2, Math.cos(a) * 0.24);
+      fin.rotation.y = a;
+      rocket.add(fin);
+    }
+    rocket.rotation.y = faceCam;
+  }
+  const flameGeo = new THREE.ConeGeometry(0.14, 0.7, 10, 1, true);
+  flameGeo.rotateX(Math.PI); flameGeo.translate(0, -0.33, 0);
+  const flame = new THREE.Mesh(flameGeo, new THREE.MeshBasicMaterial({ color: '#ff9a4a', transparent: true, opacity: 0.9, blending: THREE.AdditiveBlending, depthWrite: false }));
+  const flameIn = new THREE.Mesh(flameGeo, new THREE.MeshBasicMaterial({ color: '#ffe08a', transparent: true, opacity: 0.9, blending: THREE.AdditiveBlending, depthWrite: false }));
+  flameIn.scale.set(0.55, 0.6, 0.55);
+  rocket.add(flame, flameIn);
+  const puffs = [];
+  {
+    const puffMat = new THREE.SpriteMaterial({ map: glowTex, color: '#cfc6d6', transparent: true, opacity: 0, depthWrite: false });
+    for (let i = 0; i < 10; i++) {
+      const s = new THREE.Sprite(puffMat.clone());
+      s.position.y = TOP + 0.15;
+      launchIsland.add(s);
+      puffs.push({ s, a: (i / 10) * Math.PI * 2, k: i / 10 });
+    }
+  }
+
+  // 5 · Improve: a phone with growing bars, turning gears, a rising arrow
+  const improveIsland = storyIsland(4);
+  const chart = canvasTexture(Math.round(420 * texScale), Math.round(884 * texScale));
+  let chartShown = -1;
+  function drawChart(k) {
+    const { ctx, c } = chart, W = c.width, H = c.height, u = W / 420;
+    const g = ctx.createLinearGradient(0, 0, 0, H);
+    g.addColorStop(0, '#1d2433'); g.addColorStop(1, '#0d0f14');
+    ctx.fillStyle = g; ctx.fillRect(0, 0, W, H);
+    ctx.fillStyle = '#f5efe4'; ctx.font = `700 ${44 * u}px ${DISPLAY}`; ctx.textAlign = 'left'; ctx.textBaseline = 'alphabetic';
+    ctx.fillText('Updates', 36 * u, 120 * u);
+    const vs = ['v1.0', 'v1.1', 'v1.2', 'v1.3', 'v1.4'];
+    const base = H - 150 * u, bw = 52 * u, gap = 18 * u;
+    vs.forEach((v, i) => {
+      const grow = THREE.MathUtils.clamp(k * 1.5 - i * 0.12, 0, 1);
+      const h = (110 + i * 95) * u * (1 - Math.pow(1 - grow, 3));
+      const x = 36 * u + i * (bw + gap);
+      ctx.fillStyle = i === vs.length - 1 ? '#e0a36a' : 'rgba(224,163,106,0.45)';
+      roundRectPath(ctx, x, base - h, bw, Math.max(h, 2), 10 * u); ctx.fill();
+      ctx.fillStyle = 'rgba(255,255,255,0.6)'; ctx.font = `600 ${20 * u}px ${BODY}`; ctx.textAlign = 'center';
+      ctx.fillText(v, x + bw / 2, base + 36 * u);
+      ctx.textAlign = 'left';
+    });
+    ctx.fillStyle = 'rgba(255,255,255,0.55)';
+    roundRectPath(ctx, W * 0.32, H - 34 * u, W * 0.36, 8 * u, 4 * u); ctx.fill();
+    chart.tex.needsUpdate = true;
+  }
+  drawChart(0);
+  const improvePhone = new THREE.Group();
+  improvePhone.position.set(-0.35, TOP + 1.0, 0.1);
+  improvePhone.rotation.y = faceCam;
+  improveIsland.add(improvePhone);
+  {
+    improvePhone.add(new THREE.Mesh(phoneBody, phoneMat));
+    const scr = new THREE.Mesh(phoneScreen, new THREE.MeshBasicMaterial({ map: chart.tex }));
+    scr.position.z = 0.052;
+    improvePhone.add(scr);
+  }
+  function gear(r, teeth, color) {
+    const g = new THREE.Group();
+    const m = flat(color, { metalness: 0.5, roughness: 0.45 });
+    const disc = new THREE.Mesh(new THREE.CylinderGeometry(r, r, 0.12, 18), m);
+    disc.rotation.x = Math.PI / 2;
+    g.add(disc);
+    const toothGeo = new THREE.BoxGeometry(0.11, 0.13, 0.12);
+    for (let i = 0; i < teeth; i++) {
+      const a = (i / teeth) * Math.PI * 2, t = new THREE.Mesh(toothGeo, m);
+      t.position.set(Math.cos(a) * (r + 0.05), Math.sin(a) * (r + 0.05), 0); t.rotation.z = a; g.add(t);
+    }
+    const hub = new THREE.Mesh(new THREE.CylinderGeometry(r * 0.3, r * 0.3, 0.14, 10), flat('#2a2c33'));
+    hub.rotation.x = Math.PI / 2; g.add(hub);
+    return g;
+  }
+  const gearA = gear(0.36, 10, '#e0a36a'), gearB = gear(0.22, 7, '#9aa0aa');
+  gearA.position.set(0.75, TOP + 0.62, -0.25);
+  gearB.position.set(0.75 + 0.36 + 0.22 + 0.06, TOP + 0.95, -0.25);
+  gearA.rotation.y = gearB.rotation.y = faceCam;
+  improveIsland.add(gearA, gearB);
+  const arrow = new THREE.Group();
+  {
+    const amber = new THREE.MeshStandardMaterial({ color: '#e0a36a', emissive: '#e0a36a', emissiveIntensity: 0.35, flatShading: true });
+    const shaft = new THREE.Mesh(new THREE.CylinderGeometry(0.06, 0.06, 0.6, 8), amber); shaft.position.y = 0.3;
+    const head = new THREE.Mesh(new THREE.ConeGeometry(0.16, 0.28, 8), amber); head.position.y = 0.72;
+    arrow.add(shaft, head);
+    arrow.position.set(0.45, TOP + 1.35, 0.35);
+    arrow.rotation.z = -0.35;
+  }
+  improveIsland.add(arrow);
+
+  // The idea's spark travels the whole way, island to island.
+  const sparkCurve = (() => {
+    scene.updateMatrixWorld(true);
+    const w = (o, y = 0) => o.getWorldPosition(new THREE.Vector3()).add(new THREE.Vector3(0, y, 0));
+    return new THREE.CatmullRomCurve3([w(bulb), w(board, 0.3), w(build), w(rocket, 1.4), w(improvePhone, 0.4)], false, 'centripetal');
+  })();
+  const sparkMat = new THREE.ShaderMaterial({
+    uniforms: { uTime: U.uTime, uColor: { value: new THREE.Color('#ffcf8a') }, uReach: { value: 0 } },
+    transparent: true, depthWrite: false, blending: THREE.AdditiveBlending,
+    vertexShader: /* glsl */ `
+      varying vec2 vUv;
+      void main() { vUv = uv; gl_Position = projectionMatrix * modelViewMatrix * vec4(position, 1.0); }`,
+    fragmentShader: /* glsl */ `
+      uniform float uTime, uReach; uniform vec3 uColor; varying vec2 vUv;
+      void main() {
+        float dash = smoothstep(0.35, 0.5, fract(vUv.x * 60.0 - uTime * 1.2));
+        float lit = step(vUv.x, uReach);
+        float a = (0.08 + 0.55 * lit) * dash;
+        gl_FragColor = vec4(uColor * a, a);
+        #include <colorspace_fragment>
+      }`,
+  });
+  const sparkTube = new THREE.Mesh(new THREE.TubeGeometry(sparkCurve, 220, 0.022, 5, false), sparkMat);
+  scene.add(sparkTube);
+  const spark = new THREE.Sprite(new THREE.SpriteMaterial({ map: glowTex, color: '#ffd59a', blending: THREE.AdditiveBlending, depthWrite: false, transparent: true }));
+  spark.scale.setScalar(0.9);
+  scene.add(spark);
+
+  /* ----- the cottage, at the sunrise (opens the photo gallery) ----- */
+
+  const cottageIsland = addIsland(COTTAGE_AT[0], 0.1, COTTAGE_AT[1], 2.3, 33, rng(33), { trees: false, bob: false });
+  const cottage = new THREE.Group();
+  cottage.position.set(0, 0.62, 0);
+  cottage.rotation.y = 0.35;
+  cottageIsland.add(cottage);
+  const windowMat = new THREE.MeshBasicMaterial({ color: '#ffd27a' });
+  {
+    const walls = new THREE.Mesh(new THREE.BoxGeometry(1.3, 0.85, 1.0), flat('#efe2cc'));
+    walls.position.y = 0.425;
+    const tri = new THREE.Shape();
+    tri.moveTo(-0.8, 0); tri.lineTo(0.8, 0); tri.lineTo(0, 0.62); tri.lineTo(-0.8, 0);
+    const roofGeo = new THREE.ExtrudeGeometry(tri, { depth: 1.18, bevelEnabled: false });
+    roofGeo.translate(0, 0, -0.59);
+    const roof = new THREE.Mesh(roofGeo, flat('#b5523b'));
+    roof.position.y = 0.85;
+    const door = new THREE.Mesh(new THREE.BoxGeometry(0.26, 0.46, 0.03), flat('#5a3a28'));
+    door.position.set(0, 0.23, 0.51);
+    const chimney = new THREE.Mesh(new THREE.BoxGeometry(0.18, 0.42, 0.18), flat('#8a5a3a'));
+    chimney.position.set(0.38, 1.2, -0.2);
+    cottage.add(walls, roof, door, chimney);
+    const winGeo = new THREE.PlaneGeometry(0.24, 0.22);
+    [[-0.38, 0.5, 0.505, 0], [0.38, 0.5, 0.505, 0], [0.655, 0.5, 0, Math.PI / 2]].forEach(([x, y, z, ry]) => {
+      const w = new THREE.Mesh(winGeo, windowMat); w.position.set(x, y, z); w.rotation.y = ry; cottage.add(w);
+    });
+    const stoneGeo = new THREE.CylinderGeometry(0.1, 0.11, 0.04, 6);
+    for (let i = 0; i < 4; i++) {
+      const st = new THREE.Mesh(stoneGeo, flat('#8f8a86'));
+      st.position.set(Math.sin(i) * 0.06, 0.0, 0.7 + i * 0.22); cottage.add(st);
+    }
+    const ti = new THREE.InstancedMesh(treeGeo, treeMat, 2);
+    const m = new THREE.Matrix4(), q = new THREE.Quaternion();
+    [[-1.25, -0.3, 1.5], [1.2, -0.6, 1.2]].forEach(([x, z, sc], i) => {
+      ti.setMatrixAt(i, m.compose(new THREE.Vector3(x, 0.45, z), q, new THREE.Vector3(sc, sc, sc)));
+      ti.setColorAt(i, TREES[i + 1]);
+    });
+    cottageIsland.add(ti);
+  }
+  const smoke = [];
+  {
+    const smokeMat = new THREE.SpriteMaterial({ map: glowTex, color: '#d9d2dc', transparent: true, opacity: 0, depthWrite: false });
+    for (let i = 0; i < 5; i++) {
+      const s = new THREE.Sprite(smokeMat.clone());
+      cottage.add(s);
+      smoke.push({ s, k: i / 5 });
+    }
+  }
+  if (!low) {
+    const glow = new THREE.PointLight('#ffc070', 6, 6, 2);
+    glow.position.set(0, 0.6, 1.0);
+    cottage.add(glow);
+  }
+
   /* ----- what can be pointed at and clicked ----- */
 
   // Each pickable root carries { kind, label, ... }. Raycasts walk up from the
@@ -1164,18 +1548,35 @@ export async function createWorld(canvas, {
   const layerPicks = slabs.map((s, i) => pickable(s.group, { kind: 'layer', label: `${LAYERS[i][1]} \u00b7 show this layer`, index: i, near: 40 }));
   pickable(blob, { kind: 'blob', label: 'Poke me' });
   pickable(dino, { kind: 'dino', label: 'Say hi' });
+  pickable(bulb, { kind: 'story', index: 0, label: 'Have an idea', noScale: true });
+  pickable(person, { kind: 'story', index: 0, label: 'Have an idea' });
+  pickable(board, { kind: 'story', index: 1, label: 'Sketch it again' });
+  pickable(build, { kind: 'story', index: 2, label: 'Build it again', noScale: true });
+  pickable(rocket, { kind: 'story', index: 3, label: 'Launch it', noScale: true });
+  pickable(improvePhone, { kind: 'story', index: 4, label: 'Ship an update' });
+  [gearA, gearB].forEach((g) => pickable(g, { kind: 'story', index: 4, label: 'Ship an update' }));
+  pickable(cottage, { kind: 'cottage', label: 'Come inside', noScale: true });
   pickable(lighthouse, { kind: 'lighthouse', label: 'Flash the light', near: 40 });
   birds.forEach((b) => pickable(b, { kind: 'bird', label: 'Shoo', near: 45, noScale: true }));
   pickable(comet, { kind: 'comet', label: 'Make a wish', near: 1000, noScale: true });
 
   const SAY = {
     blob: ['Boing.', 'Made of moving noise.', 'Again!', 'New colours.'],
-    dino: ['Rawr!', 'I only eat leaves.', 'Built from 16 shapes, no 3D model.', 'Hire Victor. Rawr.'],
+    dino: ['Rawr! Hire Victor. Rawr!', 'Rawr means "ship it".', 'Built from 16 shapes, no 3D model.', 'I only eat leaves. And bugs in your code.', 'Rawr! Hire Victor. Rawr!'],
+    story: [['Eureka!', 'Another idea.'], ['Sketching it again.', 'Version two.'], ['Rebuilding, block by block.', 'Compiles first time. Sure.'], ['3, 2, 1... liftoff!', 'Launched again.'], ['Update shipped.', 'Better every week.']],
+    cottage: ["I'm not a nerd. Welcome to my cottage."],
     lighthouse: ['Checking, not trusting.', 'Flash!'],
-    comet: ['Wish made.', 'Here comes a shower.'],
+    comet: ['You wished to hire Victor. Wish granted! Contact him now.', 'Wish granted. His inbox is open.', 'Shooting stars! Make it a second wish: Victor, full time.'],
   };
   const sayIdx = {};
-  const say = (k) => { const a = SAY[k]; if (!a) return; sayIdx[k] = ((sayIdx[k] ?? -1) + 1) % a.length; return a[sayIdx[k]]; };
+  const say = (k, j) => {
+    const a = j == null ? SAY[k] : SAY[k]?.[j], key = j == null ? k : k + j;
+    if (!a) return;
+    sayIdx[key] = ((sayIdx[key] ?? -1) + 1) % a.length;
+    return a[sayIdx[key]];
+  };
+  const replay = [1, 1, 1, 1, 1];
+  let cottageToy = 0;
   const toy = { poke: 0, shift: 0, flash: 0 };
   const tmpW = new THREE.Vector3();
 
@@ -1192,7 +1593,7 @@ export async function createWorld(canvas, {
     const pts = [], tgts = [];
     for (const k of KEYS) {
       const t = new THREE.Vector3(...k.tgt);
-      const p = new THREE.Vector3(...k.pos).sub(t).multiplyScalar(distMul).add(t);
+      const p = new THREE.Vector3(...k.pos).sub(t).multiplyScalar(distMul * (wide ? 1 : k.phoneFar || 1)).add(t);
       pts.push(p); tgts.push(t);
     }
     posCurve = new THREE.CatmullRomCurve3(pts, false, 'centripetal');
@@ -1274,13 +1675,26 @@ export async function createWorld(canvas, {
       case 'bird':
         flock.scatter = 1;
         break;
+      case 'story':
+        storyToy[pk.index] = 1;
+        if (pk.index === 1 || pk.index === 2 || pk.index === 4) replay[pk.index] = 0;
+        pk.root.getWorldPosition(tmpW);
+        burst(tmpW, '#ffcf8a', { size: 0.9, life: 0.6 });
+        onPick(null, say('story', pk.index));
+        break;
+      case 'cottage':
+        cottageToy = 1;
+        cottage.getWorldPosition(tmpW);
+        burst(tmpW, '#ffd27a', { size: 1.4, life: 0.6 });
+        onPick({ gallery: true }, say('cottage'));
+        break;
       case 'comet':
         cometState.flare = 1;
         for (let i = 0; i < 6; i++) {
           const v = new THREE.Vector3((sr() - 0.5) * 140, -40 - sr() * 60, (sr() - 0.3) * 40);
           shoot(cometState.pos, v, { life: 1.4 + sr() * 0.8, len: 22 });
         }
-        onPick(null, say('comet'));
+        onPick({ wish: true }, say('comet'));
         break;
     }
   }
@@ -1417,7 +1831,76 @@ export async function createWorld(canvas, {
     blobU.uShift.value += (toy.shift - blobU.uShift.value) * damp(dt, 3);
 
     // The dinosaur: looks around, swings its tail, rears up when clicked.
-    if (p < 1.9) {
+    // The journey: each island plays its step as the camera arrives.
+    if (p < S.apps + 0.5) {
+      const sm = THREE.MathUtils.smoothstep;
+      storyToy.forEach((v, j) => { storyToy[j] = Math.max(0, v - dt * 0.7); });
+      replay.forEach((r, j) => { if (r < 1) replay[j] = Math.min(1, r + dt * 0.6); });
+      const play = (j, k) => (replay[j] < 1 ? Math.min(k, replay[j]) : k);
+      story.forEach((s, j) => { s.group.position.y = s.baseY + Math.sin(t * 0.6 + s.phase) * 0.06; });
+      // 1 · the idea lights up
+      const lit = Math.max(sm(p, 0.45, 1.0), storyToy[0]);
+      bulbMat.emissiveIntensity = lit * (1.6 + storyToy[0] * 2) * (0.92 + Math.sin(t * 7) * 0.08 * lit);
+      bulbHalo.material.opacity = lit * 0.75;
+      rays.userData.mat.opacity = lit * 0.9;
+      rays.rotation.z = t * 0.4;
+      bulb.position.y = TOP + 2.05 + Math.sin(t * 1.8) * 0.06 + storyToy[0] * 0.25;
+      bulb.scale.setScalar(1 + storyToy[0] * 0.35);
+      // 2 · the sketch draws itself, the pencil follows the line
+      const drawn = play(1, sm(p, 1.35, 2.0));
+      if (Math.abs(drawn - sketchDrawn) > 0.002) { drawSketch(drawn); sketchDrawn = drawn; }
+      pencil.position.set(sketchTip[0] / 640 * 2.0 - 1.0, 0.675 - sketchTip[1] / 440 * 1.35, 0.12);
+      pencil.visible = drawn > 0.01 && drawn < 0.995;
+      // 3 · blocks fly together into a phone
+      const built = play(2, sm(p, 2.3, 3.0));
+      if (Math.abs(built - buildShown) > 0.002) { placeBlocks(built); buildShown = built; }
+      build.rotation.y = faceCam + Math.sin(t * 0.5) * 0.12;
+      // 4 · the rocket hovers, ready; a click sends it up and back
+      const ready = sm(p, 3.55, 4.0);
+      const fly = storyToy[3] > 0 ? Math.sin((1 - storyToy[3]) * Math.PI) * 7 : 0;
+      rocket.position.y = TOP + 0.12 + ready * (0.35 + Math.sin(t * 2.2) * 0.08) + fly;
+      rocket.rotation.z = Math.sin(t * 3.1) * 0.02 * ready;
+      const thrust = Math.max(ready, storyToy[3] > 0 ? 1.6 : 0);
+      flame.scale.set(1, thrust * (0.85 + Math.sin(t * 31) * 0.15), 1);
+      flameIn.scale.set(0.55, thrust * 0.6 * (0.9 + Math.sin(t * 23) * 0.1), 0.55);
+      flame.visible = flameIn.visible = thrust > 0.02;
+      puffs.forEach((pf) => {
+        const k = (pf.k + t * 0.35) % 1;
+        pf.s.position.set(Math.cos(pf.a) * (0.2 + k * 0.9), TOP + 0.15 + k * 0.25, Math.sin(pf.a) * (0.2 + k * 0.9));
+        pf.s.scale.setScalar(0.3 + k * 0.7);
+        pf.s.material.opacity = thrust * (1 - k) * 0.35;
+      });
+      // 5 · bars grow, gears turn, the arrow points up
+      const grown = play(4, sm(p, 4.35, 5.0));
+      if (Math.abs(grown - chartShown) > 0.004) { drawChart(grown); chartShown = grown; }
+      const spin = t * (0.6 + storyToy[4] * 6) * (0.3 + grown);
+      gearA.rotation.z = spin;
+      gearB.rotation.z = -spin * (0.36 / 0.22) + 0.2;
+      arrow.position.y = TOP + 1.35 + grown * 0.25 + Math.sin(t * 2) * 0.05;
+      arrow.scale.setScalar(0.4 + grown * 0.6);
+      // the spark runs ahead of the camera, island to island
+      const reach = THREE.MathUtils.clamp((p - 0.6) / 4.4, 0, 1);
+      sparkMat.uniforms.uReach.value = reach;
+      sparkCurve.getPointAt(Math.min(0.999, reach), spark.position);
+      spark.visible = reach > 0.001 && reach < 0.999;
+      spark.scale.setScalar(0.7 + Math.sin(t * 9) * 0.12);
+    }
+
+    // The cottage: smoke from the chimney, windows warm at sunrise.
+    if (p > S.how + 0.2) {
+      smoke.forEach((sm2) => {
+        const k = (sm2.k + t * 0.12) % 1;
+        sm2.s.position.set(0.38 + Math.sin(k * 6 + t) * 0.08 * k, 1.45 + k * 1.4, -0.2 - k * 0.3);
+        sm2.s.scale.setScalar(0.25 + k * 0.6);
+        sm2.s.material.opacity = (1 - k) * 0.3;
+      });
+      const glowK = 0.85 + Math.sin(t * 5.3) * 0.05 + Math.sin(t * 2.1) * 0.05 + cottageToy * 0.6;
+      windowMat.color.setRGB(1 * glowK, 0.82 * glowK, 0.48 * glowK);
+      cottageToy = Math.max(0, cottageToy - dt * 0.8);
+      cottage.scale.setScalar((1 + cottageToy * 0.06));
+    }
+
+    if (p > S.how + 0.2) {
       dinoState.roar = Math.max(0, dinoState.roar - dt * 0.7);
       const e = dinoState.roar > 0 ? Math.sin(Math.PI * (1 - dinoState.roar)) : 0;
       neck.rotation.z = Math.sin(t * 0.55) * 0.07 + e * 0.42;
@@ -1428,7 +1911,7 @@ export async function createWorld(canvas, {
     }
 
     // Birds circle the first islands; a click scatters them for a while.
-    if (p < 3) {
+    if (p < S.apps + 1) {
       flock.scatter = Math.max(0, flock.scatter - dt * 0.3);
       const a = t * 0.055;
       flockCenter.set(Math.sin(a) * 15, 8.6 + Math.sin(t * 0.21) * 0.7, -20 + Math.cos(a) * 17);
@@ -1450,7 +1933,7 @@ export async function createWorld(canvas, {
     }
 
     // Stop 1
-    if (p > 0.2 && p < 2.4) {
+    if (p > S.apps - 0.8 && p < S.apps + 1.4) {
       phones.forEach((ph) => {
         const d = ph.userData;
         ph.position.y = d.baseY + Math.sin(t * 0.9 + d.phase) * 0.08;
@@ -1460,7 +1943,7 @@ export async function createWorld(canvas, {
     }
 
     // Stop 2
-    if (p > 1.2 && p < 3.4) {
+    if (p > S.sites - 0.8 && p < S.sites + 1.4) {
       frames.forEach((fr) => {
         const d = fr.userData;
         fr.position.y = d.baseY + Math.sin(t * 0.7 + d.phase) * 0.07;
@@ -1470,7 +1953,7 @@ export async function createWorld(canvas, {
     }
 
     // Stops 3 and 4: light up the layer the camera is looking at.
-    if (p > 2.2 && p < 5.4) {
+    if (p > S.stack - 0.8 && p < S.stack + 2.4) {
       slabs.forEach((s) => {
         s.flash = Math.max(0, (s.flash || 0) - dt * 0.6);
         const pk = s.group.userData.pick;

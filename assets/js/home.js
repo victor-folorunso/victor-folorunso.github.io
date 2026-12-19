@@ -65,7 +65,11 @@ function computeStops() {
     const n = Number(sec.dataset.stops) || 1;
     const top = sec.getBoundingClientRect().top + window.scrollY;
     const h = sec.offsetHeight;
-    if (n === 1) out.push(top + (h - vh) / 2);
+    const steps = sec.querySelectorAll(':scope > .wrap > .step');
+    if (steps.length === n && n > 1) {
+      // One stop per step: where that step sits centred in the viewport.
+      steps.forEach((st) => out.push(st.getBoundingClientRect().top + window.scrollY + (st.offsetHeight - vh) / 2));
+    } else if (n === 1) out.push(top + (h - vh) / 2);
     else {
       const a = top + vh * 0.05, b = top + h - vh * 1.05;
       for (let i = 0; i < n; i++) out.push(a + ((b - a) * i) / (n - 1));
@@ -151,7 +155,7 @@ function pickTier() {
 /* ---------- talking to the 3D world ---------- */
 
 // Clicks and hovers reach the world only where the page has nothing of its own.
-const CONTENT = 'a, button, input, textarea, select, label, .panel, .hero-copy, .contact, .site-bar, .rail, .site-foot, .ticker, .world-tip';
+const CONTENT = 'a, button, input, textarea, select, label, .panel, .hero-copy, .contact, .site-bar, .rail, .site-foot, .ticker, .world-tip, dialog';
 const isFree = (el) => !(el instanceof Element) || !el.closest(CONTENT);
 
 // A label that follows the pointer over things in the world.
@@ -182,7 +186,8 @@ function sayLine(text, x, y) {
   tip.textContent = text;
   tip.classList.add('on', 'say');
   clearTimeout(sayTimer);
-  sayTimer = setTimeout(() => { sayTimer = 0; showLabel(tipLabel); }, 1600);
+  // Long lines stay up long enough to read.
+  sayTimer = setTimeout(() => { sayTimer = 0; showLabel(tipLabel); }, Math.min(5200, 1100 + text.length * 55));
 }
 
 let lastClick = { x: null, y: null };
@@ -204,10 +209,87 @@ function onPick(action, line) {
     else window.location.href = action.href;
   } else if (action.layer != null) {
     lightLayer(action.layer);
-    // Stop 3 is the top layer, stop 4 the bottom one.
-    scrollToY(scrollForProgress(3 + action.layer / (layerItems.length - 1)));
+    // The stack's first stop is its top layer, the next one its bottom layer.
+    scrollToY(scrollForProgress(firstStop('stack') + action.layer / (layerItems.length - 1)));
+  } else if (action.gallery) {
+    setTimeout(openGallery, 650);
+  } else if (action.wish) {
+    // Wish granted: glide down to the contact buttons and make the email one glow.
+    const btn = document.querySelector('#contact .actions .btn');
+    setTimeout(() => {
+      scrollToY(document.documentElement.scrollHeight);
+      btn?.classList.add('is-wished');
+      setTimeout(() => btn?.classList.remove('is-wished'), 6000);
+    }, 2400);
   }
 }
+
+// Which camera stop a section's first stop is (sections before it each add theirs).
+function firstStop(id) {
+  let n = 0;
+  for (const sec of document.querySelectorAll('[data-stops]')) {
+    if (sec.id === id) return n;
+    n += Number(sec.dataset.stops) || 1;
+  }
+  return 0;
+}
+
+/* ---------- the cottage: a photo gallery ---------- */
+
+const gallery = document.querySelector('dialog.gallery');
+function openGallery() {
+  if (!gallery || gallery.open) return;
+  gallery.showModal();
+  gallery.querySelector('.gallery-strip')?.focus({ preventScroll: true });
+}
+if (gallery) {
+  const strip = gallery.querySelector('.gallery-strip');
+  gallery.querySelector('.gallery-close')?.addEventListener('click', () => gallery.close());
+  gallery.addEventListener('click', (e) => { if (e.target === gallery) gallery.close(); }); // the dim backdrop
+  gallery.querySelectorAll('.gallery-nav button').forEach((b) => b.addEventListener('click', () => {
+    strip.scrollBy({ left: Number(b.dataset.dir) * strip.clientWidth * 0.8, behavior: 'smooth' });
+  }));
+  // A mouse wheel scrolls the strip sideways.
+  strip.addEventListener('wheel', (e) => {
+    if (Math.abs(e.deltaY) > Math.abs(e.deltaX)) { strip.scrollLeft += e.deltaY; e.preventDefault(); }
+  }, { passive: false });
+  // While it's open the page underneath stays put.
+  gallery.addEventListener('close', () => { lenis?.start(); root.classList.remove('gallery-open'); });
+  new MutationObserver(() => { if (gallery.open) { lenis?.stop(); root.classList.add('gallery-open'); } })
+    .observe(gallery, { attributes: true, attributeFilter: ['open'] });
+}
+document.querySelectorAll('[data-gallery]').forEach((b) => b.addEventListener('click', openGallery));
+
+/* ---------- GitHub contributions, one square a day ---------- */
+
+async function drawCommits() {
+  const fig = document.querySelector('.commits');
+  if (!fig) return;
+  try {
+    const d = await (await fetch(fig.dataset.src)).json();
+    const grid = fig.querySelector('.commits-grid');
+    const start = new Date(d.start + 'T00:00:00Z');
+    const fmt = new Intl.DateTimeFormat('en', { month: 'short', day: 'numeric', year: 'numeric', timeZone: 'UTC' });
+    const frag = document.createDocumentFragment();
+    // The calendar starts on a Sunday, so day i sits in week i / 7, row i % 7.
+    d.counts.forEach((c, i) => {
+      const sq = document.createElement('i');
+      sq.dataset.l = d.levels[i];
+      sq.style.setProperty('--w', Math.floor(i / 7));
+      const day = fmt.format(new Date(start.getTime() + i * 864e5));
+      sq.title = `${c ? c : 'No'} contribution${c === 1 ? '' : 's'} on ${day}`;
+      frag.append(sq);
+    });
+    grid.append(frag);
+    grid.style.gridTemplateColumns = `repeat(${Math.ceil(d.counts.length / 7)}, minmax(7px, 1fr))`;
+    fig.querySelector('.commits-total').textContent = d.total.toLocaleString('en');
+    grid.scrollLeft = grid.scrollWidth; // on narrow screens, start at the newest week
+    new IntersectionObserver((es, io) => {
+      if (es.some((e) => e.isIntersecting)) { grid.classList.add('is-in'); io.disconnect(); }
+    }, { threshold: 0.3 }).observe(grid);
+  } catch { /* the total in the HTML still stands */ }
+}
+drawCommits();
 
 // Pointing at a list item lights up its twin in the world, and the other way round.
 function linkLists(world) {
