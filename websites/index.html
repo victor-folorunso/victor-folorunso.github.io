@@ -10,8 +10,9 @@
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:wght@600;700;800&display=swap">
 <link rel="stylesheet" href="/theme.css">
+<link rel="stylesheet" href="/pages.css">
 </head>
-<body>
+<body class="pg">
 <header class="site-bar">
   <div class="wrap">
     <a class="site-name" href="/">Victor<span class="full"> Folorunso</span></a>
@@ -24,38 +25,41 @@
 </header>
 
 <main class="wrap">
-  <div class="page-head">
+  <div class="pg-head rv in">
     <p class="eyebrow">Websites</p>
     <h1>Websites I built</h1>
     <p>Products and sites I designed and built end to end, from the database and the edge to the page you see.</p>
   </div>
 
-  <div class="grid grid-2">
-    <a class="tile" href="https://cladior.com" target="_blank" rel="noopener">
-      <div class="tile-media"><img src="/images/sites/cladior.jpg" alt="Cladior home page" width="1200" height="750"></div>
-      <div class="tile-body">
-        <div class="tile-title"><b>Cladior</b><span class="badge">Founder &middot; sole engineer</span></div>
-        <p class="tile-tagline">Charge visitors automatically for the data your site serves.</p>
-        <p class="tile-about">Signs visitors in and bills them per kilobyte through a metering proxy on Cloudflare Workers, with a wallet ledger, shared sign-in, a forum and an app store.</p>
-        <span class="tile-link">cladior.com &rarr;</span>
+  <div class="site-list">
+    <a class="site-row glass rv" href="https://cladior.com" target="_blank" rel="noopener">
+      <div class="shot"><div class="frame"><div class="bar"><i></i><i></i><i></i></div><img src="/images/sites/cladior.jpg" alt="Cladior home page" width="1200" height="750"></div></div>
+      <div class="info">
+        <div class="chips"><span class="chip soft"><span class="dot"></span>Founder &middot; sole engineer</span></div>
+        <h2>Cladior</h2>
+        <p class="tagline">Charge visitors automatically for the data your site serves.</p>
+        <p class="about">Signs visitors in and bills them per kilobyte through a metering proxy on Cloudflare Workers, with a wallet ledger, shared sign-in, a forum and an app store.</p>
+        <span class="go">cladior.com &rarr;</span>
       </div>
     </a>
-    <a class="tile" href="https://vantly.xyz" target="_blank" rel="noopener">
-      <div class="tile-media"><img src="/images/sites/vantly.jpg" alt="Vantly home page" width="1200" height="750"></div>
-      <div class="tile-body">
-        <div class="tile-title"><b>Vantly</b></div>
-        <p class="tile-tagline">Everyday file tools that run in your browser.</p>
-        <p class="tile-about">Compress, resize, convert and sign images and PDFs without uploading them anywhere. No account, no watermark, no export capped at a useless size.</p>
-        <span class="tile-link">vantly.xyz &rarr;</span>
+    <a class="site-row glass rv" href="https://vantly.xyz" target="_blank" rel="noopener">
+      <div class="shot"><div class="frame"><div class="bar"><i></i><i></i><i></i></div><img src="/images/sites/vantly.jpg" alt="Vantly home page" width="1200" height="750"></div></div>
+      <div class="info">
+        
+        <h2>Vantly</h2>
+        <p class="tagline">Everyday file tools that run in your browser.</p>
+        <p class="about">Compress, resize, convert and sign images and PDFs without uploading them anywhere. No account, no watermark, no export capped at a useless size.</p>
+        <span class="go">vantly.xyz &rarr;</span>
       </div>
     </a>
-    <a class="tile" href="https://victor-folorunso.github.io/vi-studio/" target="_blank" rel="noopener">
-      <div class="tile-media"><img src="/images/sites/vi-studio.jpg" alt="Vi Studio with an app's code on the left and the app running in a phone on the right" width="1200" height="750"></div>
-      <div class="tile-body">
-        <div class="tile-title"><b>Vi Studio</b><span class="badge">Creator &middot; open source</span></div>
-        <p class="tile-tagline">Build real mobile apps, even from your phone.</p>
-        <p class="tile-about">A beginner-friendly language I designed that compiles to React Native, and its IDE: write Vi in the browser, on a phone or on the desktop and watch the app run live as you type. Built-in lessons, store builds, MIT-licensed.</p>
-        <span class="tile-link">victor-folorunso.github.io/vi-studio &rarr;</span>
+    <a class="site-row glass rv" href="https://victor-folorunso.github.io/vi-studio/" target="_blank" rel="noopener">
+      <div class="shot"><div class="frame"><div class="bar"><i></i><i></i><i></i></div><img src="/images/sites/vi-studio.jpg" alt="Vi Studio with an app's code on the left and the app running in a phone on the right" width="1200" height="750"></div></div>
+      <div class="info">
+        <div class="chips"><span class="chip soft"><span class="dot"></span>Creator &middot; open source</span></div>
+        <h2>Vi Studio</h2>
+        <p class="tagline">Build real mobile apps, even from your phone.</p>
+        <p class="about">A beginner-friendly language I designed that compiles to React Native, and its IDE: write Vi in the browser, on a phone or on the desktop and watch the app run live as you type. Built-in lessons, store builds, MIT-licensed.</p>
+        <span class="go">victor-folorunso.github.io/vi-studio &rarr;</span>
       </div>
     </a>
   </div>
@@ -67,5 +71,13 @@
     <span>&copy; Folorunso Victor Wonderful</span>
   </div>
 </footer>
+<script>
+(function () {
+  var els = document.querySelectorAll(".rv");
+  if (!("IntersectionObserver" in window)) { els.forEach(function (e) { e.classList.add("in"); }); return; }
+  var io = new IntersectionObserver(function (es) { es.forEach(function (e) { if (e.isIntersecting) { e.target.classList.add("in"); io.unobserve(e.target); } }); }, { rootMargin: "0px 0px -8% 0px" });
+  els.forEach(function (e) { io.observe(e); });
+})();
+</script>
 </body>
 </html>
