@@ -258,10 +258,64 @@ runBox.innerHTML = `
 document.body.append(runBox);
 const runDist = runBox.querySelector('.runaway-dist'), runLine = runBox.querySelector('.runaway-line');
 let running = null;
+
+// The sea and the wind, made in the browser: no sound files to download.
+// Waves are low rumbling noise that swells and falls; wind is airy noise
+// whose pitch and loudness rise in gusts.
+let sea = null;
+function startSea() {
+  const AC = window.AudioContext || window.webkitAudioContext;
+  if (!AC) return;
+  try {
+    const ctx = sea?.ctx || new AC();
+    ctx.resume?.();
+    const len = ctx.sampleRate * 4, buf = ctx.createBuffer(1, len, ctx.sampleRate), d = buf.getChannelData(0);
+    let last = 0;
+    for (let i = 0; i < len; i++) { last = (last + 0.02 * (Math.random() * 2 - 1)) / 1.02; d[i] = last * 3.5; } // brown noise
+    const white = ctx.createBuffer(1, len, ctx.sampleRate), wd = white.getChannelData(0);
+    for (let i = 0; i < len; i++) wd[i] = Math.random() * 2 - 1;
+    const loop = (b) => { const s = ctx.createBufferSource(); s.buffer = b; s.loop = true; s.start(); return s; };
+    const master = ctx.createGain();
+    master.gain.setValueAtTime(0, ctx.currentTime);
+    master.gain.linearRampToValueAtTime(0.9, ctx.currentTime + 3);
+    master.connect(ctx.destination);
+    // waves: lowpassed brown noise, a slow swell every ~7 seconds
+    const waveLP = ctx.createBiquadFilter(); waveLP.type = 'lowpass'; waveLP.frequency.value = 520;
+    const waveG = ctx.createGain(); waveG.gain.value = 0.55;
+    const swell = ctx.createOscillator(); swell.frequency.value = 0.14;
+    const swellAmt = ctx.createGain(); swellAmt.gain.value = 0.4;
+    swell.connect(swellAmt).connect(waveG.gain); swell.start();
+    loop(buf).connect(waveLP).connect(waveG).connect(master);
+    // wind: bandpassed white noise, pitch and volume wandering in gusts
+    const windBP = ctx.createBiquadFilter(); windBP.type = 'bandpass'; windBP.frequency.value = 700; windBP.Q.value = 0.9;
+    const windG = ctx.createGain(); windG.gain.value = 0.07;
+    loop(white).connect(windBP).connect(windG).connect(master);
+    const gust = () => {
+      if (!sea) return;
+      const now = ctx.currentTime, dur = 2 + Math.random() * 4;
+      windBP.frequency.linearRampToValueAtTime(450 + Math.random() * 900, now + dur);
+      windG.gain.linearRampToValueAtTime(0.03 + Math.random() * 0.12, now + dur);
+      sea.gust = setTimeout(gust, dur * 1000);
+    };
+    sea = { ctx, master, gust: 0 };
+    gust();
+  } catch (e) { sea = null; }
+}
+function stopSea() {
+  if (!sea) return;
+  const { ctx, master } = sea;
+  clearTimeout(sea.gust);
+  sea = null;
+  master.gain.cancelScheduledValues(ctx.currentTime);
+  master.gain.setValueAtTime(master.gain.value, ctx.currentTime);
+  master.gain.linearRampToValueAtTime(0, ctx.currentTime + 1.5);
+  setTimeout(() => ctx.close?.(), 1700);
+}
 function runAway() {
   if (!worldRef || running) return;
   running = { y: window.scrollY, line: 0, timers: [] };
   worldRef.runAway();
+  startSea();
   lenis?.stop();
   root.classList.add('is-running');
   runLine.textContent = '';
@@ -290,6 +344,7 @@ function comeBack(hire) {
   const { y } = running;
   running = null;
   worldRef.comeBack();
+  stopSea();
   root.classList.remove('is-running');
   runBox.querySelectorAll('.runaway > *').forEach((el) => el.classList.remove('in'));
   lenis?.start();

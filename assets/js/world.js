@@ -2003,6 +2003,17 @@ export async function createWorld(canvas, {
   const MIST = new THREE.Color('#5a5566');
   const UP = new THREE.Vector3(0, 1, 0), chaseUp = new THREE.Vector3(0, 3.4, 0), tmpC = new THREE.Color();
   const chase = { pos: new THREE.Vector3(), tgt: new THREE.Vector3() };
+  // Wind: pale streaks and spray blowing sideways past the boat, only out at sea.
+  const WIND_N = low ? 90 : 220;
+  const windPos = new Float32Array(WIND_N * 6), windSeed = [];
+  for (let w = 0; w < WIND_N; w++) windSeed.push([Math.random() * 40 - 20, Math.random() * 6 + 0.2, Math.random() * 40 - 20, 0.6 + Math.random() * 1.4]);
+  const windGeo = new THREE.BufferGeometry();
+  windGeo.setAttribute('position', new THREE.BufferAttribute(windPos, 3));
+  const windMat = new THREE.LineBasicMaterial({ color: '#dcd6e6', transparent: true, opacity: 0, depthWrite: false, fog: false });
+  const wind = new THREE.LineSegments(windGeo, windMat);
+  wind.frustumCulled = false; wind.visible = false;
+  scene.add(wind);
+  const WIND_DIR = new THREE.Vector3(1, 0, 0.25).normalize();
 
   /* ----- what can be pointed at and clicked ----- */
 
@@ -2337,7 +2348,25 @@ export async function createWorld(canvas, {
       // The sea follows along, on its own grid so the waves don't jump.
       const cx = camPos.x + BOAT_HEADING.x * 120, cz = camPos.z + BOAT_HEADING.z * 120;
       water.position.set(Math.round(cx / WATER_STEP) * WATER_STEP, 0, Math.round(cz / WATER_STEP) * WATER_STEP);
-    } else if (water.position.x !== 0) water.position.set(0, 0, -90);
+      // Gusts: the streaks race across and thin out between gusts.
+      const gust = 0.55 + 0.45 * Math.sin(t * 0.7) * Math.sin(t * 0.23 + 1);
+      wind.visible = true;
+      windMat.opacity = 0.32 * escape.k * (0.5 + gust * 0.5);
+      for (let w = 0; w < WIND_N; w++) {
+        const sd = windSeed[w];
+        sd[0] += dt * (9 + 10 * gust) * sd[3];
+        if (sd[0] > 20) { sd[0] -= 40; sd[2] = Math.random() * 40 - 20; sd[1] = Math.random() * 6 + 0.2; }
+        const x = boat.position.x + sd[0] * WIND_DIR.x - sd[2] * WIND_DIR.z;
+        const z = boat.position.z + sd[0] * WIND_DIR.z + sd[2] * WIND_DIR.x;
+        const len = 0.8 + 1.6 * gust * sd[3];
+        windPos.set([x, sd[1], z, x - WIND_DIR.x * len, sd[1] + 0.05, z - WIND_DIR.z * len], w * 6);
+      }
+      windGeo.attributes.position.needsUpdate = true;
+      escape.gust = gust;
+    } else {
+      if (water.position.x !== 0) water.position.set(0, 0, -90);
+      if (wind.visible) wind.visible = false;
+    }
     boat.position.copy(BOAT_AT).addScaledVector(BOAT_HEADING, escape.dist);
     boat.rotation.y = escape.on || escape.dist ? escape.yaw : BOAT_REST;
     boat.userData.sign.rotation.y = -Math.PI / 2 - (Math.PI / 2) * escape.k; // turns to face the chase camera
@@ -2348,8 +2377,11 @@ export async function createWorld(canvas, {
         arm.rotation.z = -0.35 + Math.cos(ph) * 0.18;
       });
       boatBody.position.y = Math.sin(t * 1.4) * 0.04 + 0.02;
-      boatBody.rotation.z = Math.sin(t * 1.1) * 0.05;
-      boatBody.rotation.x = Math.sin(t * 0.9) * 0.03 - (escape.on ? 0.03 : 0);
+      const gw = escape.k * (escape.gust || 0); // the wind leans the boat and rocks it harder
+      boatBody.position.y += Math.sin(t * 2.3) * 0.05 * escape.k;
+      boatBody.rotation.z = Math.sin(t * 1.1) * (0.05 + 0.07 * escape.k) + gw * 0.09;
+      boatBody.rotation.x = Math.sin(t * 0.9) * (0.03 + 0.05 * escape.k) - (escape.on ? 0.03 : 0);
+      boat.userData.sign.rotation.z = Math.sin(t * 7.5) * 0.06 * gw; // sign rattles in gusts
     }
 
     const k = first || SNAP ? 1 : damp(dt, 6.5);
