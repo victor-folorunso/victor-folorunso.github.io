@@ -12,8 +12,15 @@
 <meta property="og:url" content="https://victor-folorunso.github.io/">
 <meta property="og:title" content="Folorunso Victor - apps and websites">
 <meta property="og:description" content="Android apps and websites, from the design you see to the server behind it.">
-<meta property="og:image" content="https://victor-folorunso.github.io/images/portrait.jpg">
+<meta property="og:site_name" content="Folorunso Victor">
+<meta property="og:image" content="https://victor-folorunso.github.io/images/og.jpg">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta property="og:image:alt" content="Victor's portfolio: Hi, I'm Victor. I build apps and websites, end to end.">
 <meta name="twitter:card" content="summary_large_image">
+<meta name="twitter:title" content="Folorunso Victor - apps and websites">
+<meta name="twitter:description" content="Android apps and websites, from the design you see to the server behind it.">
+<meta name="twitter:image" content="https://victor-folorunso.github.io/images/og.jpg">
 
 <script>
   /* Decide before the first paint, so the layout never jumps:
@@ -26,15 +33,17 @@
     d.classList.add('motion', 'motion-pending');
     setTimeout(function () { d.classList.remove('motion-pending'); }, 3000);
     var c = navigator.connection;
-    if (c && c.saveData) return;
+    if (c && (c.saveData || /(^|-)2g$/.test(c.effectiveType || ''))) return; /* save data, or a 2G connection */
     if ('WebGL2RenderingContext' in window) d.classList.add('has-world');
   })();
 </script>
 
-<link rel="icon" href="data:,">
+<link rel="icon" href="/favicon.svg" type="image/svg+xml">
+<link rel="apple-touch-icon" href="/images/touch-icon.png">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:wght@600;700;800&display=swap">
+<link rel="preload" as="style" href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:wght@600;700;800&display=swap" onload="this.onload=null;this.rel='stylesheet'">
+<noscript><link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:wght@600;700;800&display=swap"></noscript>
 <link rel="stylesheet" href="theme.css">
 <link rel="stylesheet" href="home.css">
 
@@ -233,15 +242,15 @@
         </div>
         <div class="items reveal-list">
           <a class="item item-site" href="https://cladior.com" target="_blank" rel="noopener">
-            <img class="item-shot" src="images/sites/cladior.jpg" alt="Cladior home page" loading="lazy" width="1200" height="750">
+            <img class="item-shot" src="images/sites/small/cladior.jpg" alt="Cladior home page" loading="lazy" width="320" height="200">
             <span class="item-body"><b>Cladior</b><span>Pay-per-use infrastructure: signs visitors in and charges them for the data a site serves.</span></span>
           </a>
           <a class="item item-site" href="https://vantly.xyz" target="_blank" rel="noopener">
-            <img class="item-shot" src="images/sites/vantly.jpg" alt="Vantly home page" loading="lazy" width="1200" height="750">
+            <img class="item-shot" src="images/sites/small/vantly.jpg" alt="Vantly home page" loading="lazy" width="320" height="200">
             <span class="item-body"><b>Vantly</b><span>Small file tools that run in your browser. No account, no watermark, no tiny export cap.</span></span>
           </a>
           <a class="item item-site" href="https://victor-folorunso.github.io/vi-studio/" target="_blank" rel="noopener">
-            <img class="item-shot" src="images/sites/vi-studio.jpg" alt="Vi Studio with an app's code on the left and the app running in a phone on the right" loading="lazy" width="1200" height="750">
+            <img class="item-shot" src="images/sites/small/vi-studio.jpg" alt="Vi Studio with an app's code on the left and the app running in a phone on the right" loading="lazy" width="320" height="200">
             <span class="item-body"><b>Vi Studio</b><span>A beginner-friendly language that compiles to React Native, and an IDE that runs in the browser and on a phone. Open source.</span></span>
           </a>
         </div>

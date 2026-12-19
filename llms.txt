@@ -2,6 +2,16 @@
 
 > Victor Folorunso's portfolio and the websites of his projects, served by GitHub Pages.
 
+## Victor
+
+Folorunso Victor Wonderful is an app and web developer in Oyo, Nigeria, working remotely.
+He builds apps and websites end to end, from the design to the server, and publishes apps
+under the name wonderperk.
+
+- [Portfolio](https://victor-folorunso.github.io/): who he is, what he builds, and how to contact him
+- [Apps](https://victor-folorunso.github.io/apps/): his apps and games on Google Play and the App Store
+- [GitHub](https://github.com/victor-folorunso)
+
 ## Vi and Vi Studio
 
 Vi is a beginner-friendly, open-source programming language that compiles to React Native (Expo),

@@ -514,8 +514,12 @@ function foldStatement(ScrollTrigger) {
   const text = sec?.querySelector('.statement-text');
   if (!card || !text) return;
   const words = text.textContent.trim().split(/\s+/);
-  text.setAttribute('aria-label', words.join(' '));
   text.textContent = '';
+  // Screen readers get the sentence whole; the word-by-word spans are for the eyes only.
+  const said = document.createElement('span');
+  said.textContent = words.join(' ');
+  said.style.cssText = 'position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap';
+  text.append(said);
   const spans = words.map((w, i) => {
     const s = document.createElement('span');
     s.className = 'w';
@@ -597,6 +601,9 @@ async function startMotion() {
 
 if (motionOK) {
   startMotion().then(() => {
-    if (wantWorld) idle(startWorld);
+    // Build the 3D world only once the page itself has loaded, so the words show first.
+    if (!wantWorld) return;
+    if (document.readyState === 'complete') idle(startWorld);
+    else window.addEventListener('load', () => idle(startWorld), { once: true });
   });
 }
