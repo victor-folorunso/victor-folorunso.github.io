@@ -295,13 +295,6 @@ html.world-hover, html.world-hover body { cursor: pointer; }
 .has-world .contact h2 { color: #fff8ee; text-shadow: 0 2px 24px rgba(0, 0, 0, .7), 0 0 2px rgba(0, 0, 0, .5); }
 .has-world .contact > p:not(.eyebrow):not(.actions) { color: #f3ebdf; text-shadow: 0 1px 12px rgba(0, 0, 0, .85); }
 .has-world .contact .eyebrow { text-shadow: 0 1px 10px rgba(0, 0, 0, .8); }
-.cottage-link { margin-top: 22px; }
-.cottage-link button {
-  font: inherit; font-size: .92rem; color: #ffd9a8; background: none; border: 0; cursor: pointer;
-  text-decoration: underline; text-underline-offset: 4px; text-decoration-color: rgba(255, 217, 168, .45);
-  text-shadow: 0 1px 10px rgba(0, 0, 0, .85);
-}
-.cottage-link button:hover { text-decoration-color: currentColor; }
 
 /* ---------- the cottage gallery ---------- */
 .gallery {
