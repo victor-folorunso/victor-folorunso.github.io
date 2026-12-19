@@ -487,11 +487,14 @@ export async function createWorld(canvas, {
     for (let i = 0; i <= 80; i++) pathPoints.push(tmp.getPoint(i / 80));
     for (const k of KEYS) pathPoints.push(new THREE.Vector3(...k.tgt));
   }
-  const reserved = [[DINO_AT[0], DINO_AT[1], 2.4], [COTTAGE_AT[0], COTTAGE_AT[1], 2.6], ...STORY_AT.map(([x, , z]) => [x, z, 2.4])];
+  // A fixed island at the lower left of the sunrise view, framing the contact text.
+  const SUNRISE_ISLE = [-7.8, 1.1, -190, 2.4];
+  const reserved = [[SUNRISE_ISLE[0], SUNRISE_ISLE[2], SUNRISE_ISLE[3]], [DINO_AT[0], DINO_AT[1], 2.4], [COTTAGE_AT[0], COTTAGE_AT[1], 2.6], ...STORY_AT.map(([x, , z]) => [x, z, 2.4])];
   const clearOf = (x, z, r) =>
     pathPoints.every((p) => Math.hypot(p.x - x, p.z - z) > r + 4.5) &&
     reserved.every(([rx, rz, rr]) => Math.hypot(rx - x, rz - z) > r + rr + 1.5);
 
+  addIsland(SUNRISE_ISLE[0], SUNRISE_ISLE[1], SUNRISE_ISLE[2], SUNRISE_ISLE[3], 61, rng(61));
   const rand = rng(7);
   const wanted = low ? 15 : 30;
   for (let tries = 0, made = 0; made < wanted && tries < 600; tries++) {
