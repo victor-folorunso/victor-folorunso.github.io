@@ -1,0 +1,292 @@
+/*
+  Home page behaviour. Everything here is extra: with no JavaScript the page
+  is complete, readable HTML.
+
+  - The section rail (right edge) and the top bar's scrolled state: always.
+  - Smooth scrolling (Lenis) and reveal animations (GSAP): unless the reader
+    prefers reduced motion.
+  - The 3D world (world.js): only when the inline script in <head> marked the
+    page "has-world" (WebGL2, motion allowed, no Save-Data). If it fails to
+    start, the painted backdrop simply stays.
+*/
+
+const root = document.documentElement;
+const motionOK = root.classList.contains('motion');
+const wantWorld = root.classList.contains('has-world');
+
+/* ---------- top bar and section rail ---------- */
+
+const bar = document.querySelector('.site-bar');
+const railLinks = [...document.querySelectorAll('.rail a')];
+const sections = railLinks.map((a) => document.querySelector(a.getAttribute('href'))).filter(Boolean);
+
+function onScroll() {
+  bar?.classList.toggle('is-scrolled', window.scrollY > 40);
+}
+window.addEventListener('scroll', onScroll, { passive: true });
+onScroll();
+
+if ('IntersectionObserver' in window && sections.length) {
+  const io = new IntersectionObserver((entries) => {
+    for (const e of entries) {
+      if (!e.isIntersecting) continue;
+      const id = '#' + e.target.id;
+      railLinks.forEach((a) => {
+        const on = a.getAttribute('href') === id;
+        a.classList.toggle('is-active', on);
+        if (on) a.setAttribute('aria-current', 'true'); else a.removeAttribute('aria-current');
+      });
+    }
+  }, { rootMargin: '-45% 0px -45% 0px' });
+  sections.forEach((s) => io.observe(s));
+}
+
+/* ---------- local time in Oyo, in the top bar ---------- */
+
+const clockEl = document.querySelector('.bar-status .local-time');
+if (clockEl && window.Intl) {
+  const fmt = new Intl.DateTimeFormat(undefined, { hour: 'numeric', minute: '2-digit', timeZone: 'Africa/Lagos' });
+  const tickClock = () => { clockEl.textContent = fmt.format(new Date()); };
+  tickClock();
+  setInterval(tickClock, 20000);
+}
+
+/* ---------- scroll progress for the world ---------- */
+
+// Each [data-stops] section holds one or more camera stops. A stop is the
+// scroll position where its section sits best in the viewport.
+let stops = [0];
+
+function computeStops() {
+  const vh = window.innerHeight;
+  const max = Math.max(0, document.documentElement.scrollHeight - vh);
+  const out = [];
+  document.querySelectorAll('[data-stops]').forEach((sec) => {
+    const n = Number(sec.dataset.stops) || 1;
+    const top = sec.getBoundingClientRect().top + window.scrollY;
+    const h = sec.offsetHeight;
+    if (n === 1) out.push(top + (h - vh) / 2);
+    else {
+      const a = top + vh * 0.05, b = top + h - vh * 1.05;
+      for (let i = 0; i < n; i++) out.push(a + ((b - a) * i) / (n - 1));
+    }
+  });
+  let prev = 0;
+  stops = out.map((s, i) => {
+    const v = i === 0 ? 0 : Math.max(prev, Math.min(max, s));
+    prev = v;
+    return v;
+  });
+}
+
+// Where the page's words end on wide screens, as a fraction of the width:
+// the world centres itself in the room to the right of that.
+let textEdge = 0.5;
+function measureText() {
+  const W = window.innerWidth;
+  let right = 0;
+  document.querySelectorAll('.hero-copy, .scene .panel').forEach((el) => {
+    right = Math.max(right, el.getBoundingClientRect().right);
+  });
+  textEdge = right > 0 ? right / W : 0.5;
+}
+
+// 0 at the first stop, 1 at the second, and so on. The camera rests a moment
+// at each stop, then eases to the next.
+function progress(y = window.scrollY) {
+  const s = stops;
+  if (s.length < 2 || y <= s[0]) return 0;
+  for (let i = 0; i < s.length - 1; i++) {
+    const a = s[i], b = s[i + 1];
+    if (y < b) {
+      const span = b - a;
+      if (span <= 1) return i + 1;
+      const rest = Math.min(span * 0.16, window.innerHeight * 0.14);
+      let f = (y - a - rest) / Math.max(1, span - 2 * rest);
+      f = Math.min(1, Math.max(0, f));
+      return i + f * f * (3 - 2 * f);
+    }
+  }
+  return s.length - 1;
+}
+
+// The scroll position that puts the camera at progress p (progress only ever grows with y).
+function scrollForProgress(p) {
+  let lo = 0, hi = Math.max(0, document.documentElement.scrollHeight - window.innerHeight);
+  for (let k = 0; k < 30; k++) {
+    const mid = (lo + hi) / 2;
+    if (progress(mid) < p) lo = mid; else hi = mid;
+  }
+  return hi;
+}
+
+let lenis = null;
+function scrollToY(y) {
+  if (lenis) lenis.scrollTo(y, { duration: 1.4 });
+  else window.scrollTo({ top: y, behavior: 'smooth' });
+}
+
+/* ---------- motion ---------- */
+
+function loadScript(src) {
+  return new Promise((resolve, reject) => {
+    const s = document.createElement('script');
+    s.src = src;
+    s.onload = resolve;
+    s.onerror = reject;
+    document.head.append(s);
+  });
+}
+
+const idle = (fn) => ('requestIdleCallback' in window ? requestIdleCallback(fn, { timeout: 1200 }) : setTimeout(fn, 200));
+
+function pickTier() {
+  const cores = navigator.hardwareConcurrency || 4;
+  const mem = navigator.deviceMemory || 4;
+  const small = Math.min(window.innerWidth, window.innerHeight) < 600;
+  if (cores <= 4 || mem <= 2 || (small && mem <= 4)) return 'low';
+  return 'high';
+}
+
+/* ---------- talking to the 3D world ---------- */
+
+// Clicks and hovers reach the world only where the page has nothing of its own.
+const CONTENT = 'a, button, input, textarea, select, label, .panel, .hero-copy, .contact, .site-bar, .rail, .site-foot, .ticker, .world-tip';
+const isFree = (el) => !(el instanceof Element) || !el.closest(CONTENT);
+
+// A label that follows the pointer over things in the world.
+const tip = document.createElement('div');
+tip.className = 'world-tip';
+tip.setAttribute('aria-hidden', 'true');
+document.body.append(tip);
+let tipLabel = null, sayTimer = 0;
+window.addEventListener('pointermove', (e) => {
+  tip.style.setProperty('--x', `${e.clientX + 16}px`);
+  tip.style.setProperty('--y', `${e.clientY + 18}px`);
+}, { passive: true });
+
+function showLabel(label) {
+  tipLabel = label;
+  root.classList.toggle('world-hover', !!label);
+  if (sayTimer) return; // a line the world just said stays up a moment
+  tip.classList.remove('say');
+  if (label) tip.textContent = label;
+  tip.classList.toggle('on', !!label);
+}
+
+function sayLine(text, x, y) {
+  if (x != null) {
+    tip.style.setProperty('--x', `${x + 16}px`);
+    tip.style.setProperty('--y', `${y + 18}px`);
+  }
+  tip.textContent = text;
+  tip.classList.add('on', 'say');
+  clearTimeout(sayTimer);
+  sayTimer = setTimeout(() => { sayTimer = 0; showLabel(tipLabel); }, 1600);
+}
+
+let lastClick = { x: null, y: null };
+window.addEventListener('click', (e) => { lastClick = { x: e.clientX, y: e.clientY }; }, { capture: true });
+
+const layerItems = [...document.querySelectorAll('.stack .layer')];
+let litTimer = 0;
+function lightLayer(i) {
+  layerItems.forEach((li, j) => li.classList.toggle('is-lit', j === i));
+  clearTimeout(litTimer);
+  litTimer = setTimeout(() => lightLayer(-1), 4500);
+}
+
+function onPick(action, line) {
+  if (line) sayLine(line, lastClick.x, lastClick.y);
+  if (!action) return;
+  if (action.href) {
+    if (action.newTab) window.open(action.href, '_blank', 'noopener');
+    else window.location.href = action.href;
+  } else if (action.layer != null) {
+    lightLayer(action.layer);
+    // Stop 3 is the top layer, stop 4 the bottom one.
+    scrollToY(scrollForProgress(3 + action.layer / (layerItems.length - 1)));
+  }
+}
+
+// Pointing at a list item lights up its twin in the world, and the other way round.
+function linkLists(world) {
+  const hook = (els, kind) => els.forEach((el, i) => {
+    el.addEventListener('mouseenter', () => world.focus(kind, i));
+    el.addEventListener('mouseleave', () => world.focus(null));
+    el.addEventListener('focusin', () => world.focus(kind, i));
+    el.addEventListener('focusout', () => world.focus(null));
+  });
+  hook([...document.querySelectorAll('#apps .item')], 'app');
+  hook([...document.querySelectorAll('#websites .item')], 'site');
+  hook(layerItems, 'layer');
+}
+
+async function startWorld() {
+  const canvas = document.querySelector('.world-canvas');
+  if (!canvas) return;
+  const relayout = () => { computeStops(); measureText(); };
+  relayout();
+  new ResizeObserver(relayout).observe(document.body);
+  window.addEventListener('resize', relayout);
+  try {
+    const { createWorld } = await import('./world.js');
+    const world = await createWorld(canvas, {
+      tier: pickTier(),
+      getProgress: progress,
+      getTextEdge: () => textEdge,
+      isFree,
+      onHover: showLabel,
+      onPick,
+      onReady: () => root.classList.add('world-ready'),
+    });
+    linkLists(world);
+  } catch (err) {
+    console.warn('3D world unavailable, keeping the painted backdrop.', err);
+    root.classList.remove('has-world');
+  }
+}
+
+async function startMotion() {
+  try {
+    await Promise.all([loadScript('/assets/lib/gsap.min.js'), loadScript('/assets/lib/lenis.min.js')]);
+    await loadScript('/assets/lib/ScrollTrigger.min.js');
+  } catch {
+    root.classList.remove('motion-pending');
+    return false;
+  }
+  const { gsap, ScrollTrigger, Lenis } = window;
+  gsap.registerPlugin(ScrollTrigger);
+
+  lenis = new Lenis({ lerp: 0.09, anchors: true });
+  lenis.on('scroll', ScrollTrigger.update);
+  gsap.ticker.add((time) => lenis.raf(time * 1000));
+  gsap.ticker.lagSmoothing(0);
+
+  // Hero: the opening lines rise in.
+  const intro = gsap.utils.toArray('.reveal-load');
+  gsap.set(intro, { autoAlpha: 0, y: 28 });
+  root.classList.remove('motion-pending');
+  gsap.to(intro, { autoAlpha: 1, y: 0, duration: 1.1, ease: 'power3.out', stagger: 0.09, delay: 0.1 });
+
+  // Panels further down rise in as they arrive.
+  gsap.utils.toArray('.reveal').forEach((el) => {
+    gsap.from(el, {
+      autoAlpha: 0, y: 48, duration: 1.1, ease: 'power3.out',
+      scrollTrigger: { trigger: el, start: 'top 88%', once: true },
+    });
+  });
+  gsap.utils.toArray('.reveal-list').forEach((list) => {
+    gsap.from(list.children, {
+      autoAlpha: 0, y: 22, duration: 0.8, ease: 'power2.out', stagger: 0.06,
+      scrollTrigger: { trigger: list, start: 'top 85%', once: true },
+    });
+  });
+  return true;
+}
+
+if (motionOK) {
+  startMotion().then(() => {
+    if (wantWorld) idle(startWorld);
+  });
+}

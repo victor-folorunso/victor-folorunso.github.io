@@ -5,12 +5,31 @@
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Folorunso Victor - apps and websites</title>
 <meta name="description" content="Hi, I'm Victor, a developer in Oyo, Nigeria. I build Android apps and websites, from the design you see to the server behind it.">
+<meta name="theme-color" content="#0b1026">
+<link rel="canonical" href="https://victor-folorunso.github.io/">
 
 <meta property="og:type" content="profile">
+<meta property="og:url" content="https://victor-folorunso.github.io/">
 <meta property="og:title" content="Folorunso Victor - apps and websites">
 <meta property="og:description" content="Android apps and websites, from the design you see to the server behind it.">
-<meta property="og:image" content="images/portrait.jpg">
+<meta property="og:image" content="https://victor-folorunso.github.io/images/portrait.jpg">
 <meta name="twitter:card" content="summary_large_image">
+
+<script>
+  /* Decide before the first paint, so the layout never jumps:
+     motion   - animations allowed
+     has-world - also load the 3D world (WebGL2 and no Save-Data) */
+  (function () {
+    var d = document.documentElement;
+    if (/[?&]static\b/.test(location.search)) return; /* testing: the reduced-motion page */
+    if (window.matchMedia && matchMedia('(prefers-reduced-motion: reduce)').matches) return;
+    d.classList.add('motion', 'motion-pending');
+    setTimeout(function () { d.classList.remove('motion-pending'); }, 3000);
+    var c = navigator.connection;
+    if (c && c.saveData) return;
+    if ('WebGL2RenderingContext' in window) d.classList.add('has-world');
+  })();
+</script>
 
 <link rel="icon" href="data:,">
 <link rel="preconnect" href="https://fonts.googleapis.com">
@@ -18,6 +37,11 @@
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:wght@600;700;800&display=swap">
 <link rel="stylesheet" href="theme.css">
 <link rel="stylesheet" href="home.css">
+
+<script type="importmap">
+  { "imports": { "three": "/assets/lib/three.min.js" } }
+</script>
+<script type="module" src="/assets/js/home.js"></script>
 
 <script type="application/ld+json">
 {
@@ -27,6 +51,7 @@
   "jobTitle": "App and web developer",
   "email": "victorfolorunsoofficial@gmail.com",
   "url": "https://victor-folorunso.github.io/",
+  "image": "https://victor-folorunso.github.io/images/portrait.jpg",
   "sameAs": ["https://github.com/victor-folorunso"],
   "address": { "@type": "PostalAddress", "addressLocality": "Oyo", "addressCountry": "NG" },
   "knowsAbout": ["Flutter", "React Native", "Supabase", "PostgreSQL", "SvelteKit", "TypeScript", "Cloudflare Workers"]
@@ -34,38 +59,56 @@
 </script>
 </head>
 
-<body>
+<body class="home">
 <a class="skip" href="#main">Skip to content</a>
+
+<!-- The world: a painted backdrop always, the live 3D canvas when the device can run it. -->
+<div class="backdrop" aria-hidden="true"></div>
+<canvas class="world-canvas" aria-hidden="true"></canvas>
+<div class="veil" aria-hidden="true"></div>
 
 <header class="site-bar">
   <div class="wrap">
     <a class="site-name" href="/">Victor<span class="full"> Folorunso</span></a>
+    <p class="bar-status"><i aria-hidden="true"></i><b>Available for work</b><span class="local-time"></span><span>in Oyo</span></p>
     <nav class="site-nav" aria-label="Site">
       <a href="/apps/">Apps</a>
       <a href="/websites/">Websites</a>
-      <a href="#contact">Contact</a>
+      <a class="cta" href="#contact">Contact</a>
     </nav>
   </div>
 </header>
 
+<nav class="rail" aria-label="Sections of this page">
+  <a href="#top"><span>Intro</span></a>
+  <a href="#apps"><span>Apps</span></a>
+  <a href="#websites"><span>Websites</span></a>
+  <a href="#stack"><span>Stack</span></a>
+  <a href="#how"><span>How I work</span></a>
+  <a href="#contact"><span>Contact</span></a>
+</nav>
+
 <main id="main">
 
-  <section class="intro">
+  <section class="scene scene-hero" id="top" data-stops="1">
     <div class="wrap">
-      <div>
-        <p class="eyebrow">Oyo, Nigeria &middot; Remote, UTC+1</p>
-        <h1>Hi, I'm Victor. I build <em>apps</em> and <em>websites</em>, end to end.</h1>
-        <p class="lede">
+      <div class="hero-copy">
+        <p class="who reveal-load">
+          <img src="assets/avatar.jpg" alt="Folorunso Victor Wonderful" width="44" height="44">
+          <span class="eyebrow">Oyo, Nigeria &middot; Remote, UTC+1</span>
+        </p>
+        <h1 class="reveal-load">Hi, I'm Victor. I build <em>apps</em> and <em>websites</em>, end to end.</h1>
+        <p class="lede reveal-load">
           I take ideas from concept to reality, designing, building, launching and
           taking full ownership of cross-platform apps and websites. I work across the
           entire product lifecycle, from the user experience and underlying technology
           to deployment and ongoing improvements.
         </p>
-        <p class="actions">
+        <p class="actions reveal-load">
           <a class="btn" href="mailto:victorfolorunsoofficial@gmail.com">Get in touch</a>
           <a class="btn btn-quiet" href="https://github.com/victor-folorunso" target="_blank" rel="noopener">GitHub</a>
         </p>
-        <nav class="doors" aria-label="My work">
+        <nav class="doors reveal-load" aria-label="My work">
           <a class="door" href="/apps/">
             <div><b>Apps</b><span>Games and tools on Google Play and the App Store</span></div>
             <span class="arrow" aria-hidden="true">&rarr;</span>
@@ -76,138 +119,138 @@
           </a>
         </nav>
       </div>
-
-      <figure class="portrait">
-        <img src="images/portrait-small.jpg"
-             srcset="images/portrait-small.jpg 700w, images/portrait.jpg 1086w"
-             sizes="340px"
-             alt="Folorunso Victor Wonderful in a black cap, on a city street at dusk" width="700" height="933">
-      </figure>
     </div>
+    <p class="scroll-hint" aria-hidden="true"><span></span>Scroll</p>
   </section>
 
-  <section class="sec" id="apps">
+  <!-- Decorative: the same tools are listed as text in the Stack section. -->
+  <div class="ticker" aria-hidden="true">
+    <div class="ticker-track">
+      <span>Android apps</span><span>iPhone apps</span><span>Websites</span><span>Flutter</span><span>React Native</span><span>Expo</span><span>SvelteKit</span><span>Supabase</span><span>PostgreSQL</span><span>Cloudflare Workers</span><span>Payments</span><span>n8n</span>
+      <span>Android apps</span><span>iPhone apps</span><span>Websites</span><span>Flutter</span><span>React Native</span><span>Expo</span><span>SvelteKit</span><span>Supabase</span><span>PostgreSQL</span><span>Cloudflare Workers</span><span>Payments</span><span>n8n</span>
+    </div>
+  </div>
+
+  <section class="scene" id="apps" data-stops="1">
     <div class="wrap">
-      <div class="sec-head">
-        <div><p class="eyebrow">Featured apps</p><h2>On Google Play and the App Store</h2></div>
-        <a class="more" href="/apps/">All apps &rarr;</a>
-      </div>
-      <div class="grid">
-        <a class="tile" href="/apps/contactsync/?src=portfolio" style="--tile-accent:#7d9bff">
-          <div class="tile-media icon"><img src="/apps/contactsync/icon.png" alt="ContactSync icon" loading="lazy"></div>
-          <div class="tile-body"><b class="tile-title">ContactSync</b><p class="tile-about">Live on Google Play and the App Store. The networking app that adds real people in your niche to your phone contacts, and gives them yours.</p></div>
-        </a>
-        <a class="tile" href="/apps/linking/" style="--tile-accent:#e0a36a">
-          <div class="tile-media icon"><img src="/apps/linking/icon.png" alt="LINKING icon" loading="lazy"></div>
-          <div class="tile-body"><b class="tile-title">LINKING</b><p class="tile-about">Live on the App Store, in testing on Google Play. A two-player strategy board game of diagonal lines and clashes. Play the computer, or a friend over Bluetooth.</p></div>
-        </a>
-        <a class="tile" href="/apps/odd1out/" style="--tile-accent:#FFD23F">
-          <div class="tile-media icon"><img src="/apps/odd1out/icon.png" alt="Odd One Out icon" loading="lazy"></div>
-          <div class="tile-body"><b class="tile-title">Odd One Out</b><p class="tile-about">Live on the App Store, in testing on Google Play. A picture puzzle: four pictures, three share something, tap the odd one out. No timer, no account.</p></div>
-        </a>
-        <a class="tile" href="/apps/bitnook/" style="--tile-accent:#ffa94d">
-          <div class="tile-media icon"><img src="/apps/bitnook/icon.png" alt="Bitnook icon" loading="lazy"></div>
-          <div class="tile-body"><b class="tile-title">Bitnook</b><p class="tile-about">Concept project. A shelf of tiny games that live on your phone, passed to a friend the way you'd pass a photo, with no internet.</p></div>
-        </a>
-        <a class="tile" href="/apps/handharbor/" style="--tile-accent:#f2b544">
-          <div class="tile-media icon"><img src="/apps/handharbor/icon.png" alt="Handharbor icon" loading="lazy"></div>
-          <div class="tile-body"><b class="tile-title">Handharbor</b><p class="tile-about">Concept project. A directory of digital project brokers, each checked by a real person: face and ID on a video call, freelance records confirmed, rechecked every 30 days.</p></div>
-        </a>
-        <a class="tile" href="/apps/cod/" style="--tile-accent:#3dbe8b">
-          <div class="tile-media icon"><img src="/apps/cod/icon.png" alt="COD icon" loading="lazy"></div>
-          <div class="tile-body"><b class="tile-title">COD</b><p class="tile-about">Concept project. Buy solar, inverters and appliances together in Nigeria: the price drops as more people join, and everyone pays on delivery.</p></div>
-        </a>
+      <div class="panel reveal">
+        <div class="sec-head">
+          <div><p class="eyebrow">Featured apps</p><h2>On Google Play and the App Store</h2></div>
+          <a class="more" href="/apps/">All apps &rarr;</a>
+        </div>
+        <div class="items reveal-list">
+          <a class="item" href="/apps/contactsync/?src=portfolio" style="--tile-accent:#7d9bff">
+            <img class="item-icon" src="/apps/contactsync/icon.png" alt="ContactSync icon" loading="lazy" width="56" height="56">
+            <span class="item-body"><b>ContactSync</b><span>Live on Google Play and the App Store. The networking app that adds real people in your niche to your phone contacts, and gives them yours.</span></span>
+          </a>
+          <a class="item" href="/apps/linking/" style="--tile-accent:#e0a36a">
+            <img class="item-icon" src="/apps/linking/icon.png" alt="LINKING icon" loading="lazy" width="56" height="56">
+            <span class="item-body"><b>LINKING</b><span>Live on the App Store, in testing on Google Play. A two-player strategy board game of diagonal lines and clashes. Play the computer, or a friend over Bluetooth.</span></span>
+          </a>
+          <a class="item" href="/apps/odd1out/" style="--tile-accent:#FFD23F">
+            <img class="item-icon" src="/apps/odd1out/icon.png" alt="Odd One Out icon" loading="lazy" width="56" height="56">
+            <span class="item-body"><b>Odd One Out</b><span>Live on the App Store, in testing on Google Play. A picture puzzle: four pictures, three share something, tap the odd one out. No timer, no account.</span></span>
+          </a>
+          <a class="item" href="/apps/bitnook/" style="--tile-accent:#ffa94d">
+            <img class="item-icon" src="/apps/bitnook/icon.png" alt="Bitnook icon" loading="lazy" width="56" height="56">
+            <span class="item-body"><b>Bitnook</b><span>Concept project. A shelf of tiny games that live on your phone, passed to a friend the way you'd pass a photo, with no internet.</span></span>
+          </a>
+          <a class="item" href="/apps/handharbor/" style="--tile-accent:#f2b544">
+            <img class="item-icon" src="/apps/handharbor/icon.png" alt="Handharbor icon" loading="lazy" width="56" height="56">
+            <span class="item-body"><b>Handharbor</b><span>Concept project. A directory of digital project brokers, each checked by a real person: face and ID on a video call, freelance records confirmed, rechecked every 30 days.</span></span>
+          </a>
+          <a class="item" href="/apps/cod/" style="--tile-accent:#3dbe8b">
+            <img class="item-icon" src="/apps/cod/icon.png" alt="COD icon" loading="lazy" width="56" height="56">
+            <span class="item-body"><b>COD</b><span>Concept project. Buy solar, inverters and appliances together in Nigeria: the price drops as more people join, and everyone pays on delivery.</span></span>
+          </a>
+        </div>
       </div>
     </div>
   </section>
 
-  <section class="sec" id="websites">
+  <section class="scene" id="websites" data-stops="1">
     <div class="wrap">
-      <div class="sec-head">
-        <div><p class="eyebrow">Featured websites</p><h2>Live on the web</h2></div>
-        <a class="more" href="/websites/">All websites &rarr;</a>
-      </div>
-      <div class="grid grid-2">
-        <a class="tile" href="https://cladior.com" target="_blank" rel="noopener">
-          <div class="tile-media"><img src="images/sites/cladior.jpg" alt="Cladior home page" loading="lazy" width="1200" height="750"></div>
-          <div class="tile-body"><b class="tile-title">Cladior</b><p class="tile-about">Pay-per-use infrastructure: signs visitors in and charges them for the data a site serves.</p></div>
-        </a>
-        <a class="tile" href="https://vantly.xyz" target="_blank" rel="noopener">
-          <div class="tile-media"><img src="images/sites/vantly.jpg" alt="Vantly home page" loading="lazy" width="1200" height="750"></div>
-          <div class="tile-body"><b class="tile-title">Vantly</b><p class="tile-about">Small file tools that run in your browser. No account, no watermark, no tiny export cap.</p></div>
-        </a>
-        <a class="tile" href="https://victor-folorunso.github.io/vi-studio/" target="_blank" rel="noopener">
-          <div class="tile-media"><img src="images/sites/vi-studio.jpg" alt="Vi Studio with an app's code on the left and the app running in a phone on the right" loading="lazy" width="1200" height="750"></div>
-          <div class="tile-body"><b class="tile-title">Vi Studio</b><p class="tile-about">A beginner-friendly language that compiles to React Native, and an IDE that runs in the browser and on a phone. Open source.</p></div>
-        </a>
+      <div class="panel reveal">
+        <div class="sec-head">
+          <div><p class="eyebrow">Featured websites</p><h2>Live on the web</h2></div>
+          <a class="more" href="/websites/">All websites &rarr;</a>
+        </div>
+        <div class="items reveal-list">
+          <a class="item item-site" href="https://cladior.com" target="_blank" rel="noopener">
+            <img class="item-shot" src="images/sites/cladior.jpg" alt="Cladior home page" loading="lazy" width="1200" height="750">
+            <span class="item-body"><b>Cladior</b><span>Pay-per-use infrastructure: signs visitors in and charges them for the data a site serves.</span></span>
+          </a>
+          <a class="item item-site" href="https://vantly.xyz" target="_blank" rel="noopener">
+            <img class="item-shot" src="images/sites/vantly.jpg" alt="Vantly home page" loading="lazy" width="1200" height="750">
+            <span class="item-body"><b>Vantly</b><span>Small file tools that run in your browser. No account, no watermark, no tiny export cap.</span></span>
+          </a>
+          <a class="item item-site" href="https://victor-folorunso.github.io/vi-studio/" target="_blank" rel="noopener">
+            <img class="item-shot" src="images/sites/vi-studio.jpg" alt="Vi Studio with an app's code on the left and the app running in a phone on the right" loading="lazy" width="1200" height="750">
+            <span class="item-body"><b>Vi Studio</b><span>A beginner-friendly language that compiles to React Native, and an IDE that runs in the browser and on a phone. Open source.</span></span>
+          </a>
+        </div>
       </div>
     </div>
   </section>
 
-  <section class="sec" id="stack">
+  <section class="scene scene-stack" id="stack" data-stops="2">
     <div class="wrap">
-      <div class="sec-head">
-        <div><p class="eyebrow">Stack</p><h2>Every layer, from the screen down</h2></div>
-      </div>
-      <div class="stack">
-        <div class="layer">
-          <span class="dot"></span>
-          <h3><small>Screens</small>Mobile and web</h3>
-          <div class="chips"><span>Flutter</span><span>Dart</span><span>React Native</span><span>Expo</span><span>SvelteKit</span><span>TypeScript</span></div>
-          <p>Android apps and web front ends, built to feel fast on an ordinary phone.</p>
+      <div class="panel panel-stack reveal">
+        <div class="sec-head">
+          <div><p class="eyebrow">Stack</p><h2>Every layer, from the screen down</h2></div>
         </div>
-        <div class="layer">
-          <span class="dot"></span>
-          <h3><small>Edge</small>Requests</h3>
-          <div class="chips"><span>Cloudflare Workers</span><span>Pages</span><span>Node.js</span></div>
-          <p>Traffic checked, metered and routed before it ever reaches the database.</p>
-        </div>
-        <div class="layer">
-          <span class="dot"></span>
-          <h3><small>Data</small>Postgres</h3>
-          <div class="chips"><span>Supabase</span><span>PostgreSQL</span><span>Row level security</span><span>SQL functions</span><span>Migrations</span></div>
-          <p>Schema first. Who may read and write what lives in the database, not in the app.</p>
-        </div>
-        <div class="layer">
-          <span class="dot"></span>
-          <h3><small>Money</small>Payments</h3>
-          <div class="chips"><span>Flutterwave</span><span>Wallets</span><span>Ledgers</span><span>Payouts</span></div>
-          <p>Balances in numeric, row-locked updates, retries that never charge twice.</p>
-        </div>
-        <div class="layer">
-          <span class="dot"></span>
-          <h3><small>Glue</small>Automation</h3>
-          <div class="chips"><span>n8n</span><span>Python</span><span>Selenium</span></div>
-          <p>The jobs nobody should do by hand, including published n8n community nodes.</p>
-        </div>
-        <div class="layer">
-          <span class="dot"></span>
-          <h3><small>Proof</small>Testing</h3>
-          <div class="chips"><span>Vitest</span><span>Playwright</span><span>GitHub Actions</span><span>Claude Code</span></div>
-          <p>Typecheck gates in CI, and tests that fail the day a guard stops guarding.</p>
-        </div>
+        <ol class="stack reveal-list">
+          <li class="layer">
+            <h3><small>01 &middot; Screens</small>Mobile and web</h3>
+            <div class="chips"><span>Flutter</span><span>Dart</span><span>React Native</span><span>Expo</span><span>SvelteKit</span><span>TypeScript</span></div>
+            <p>Android apps and web front ends, built to feel fast on an ordinary phone.</p>
+          </li>
+          <li class="layer">
+            <h3><small>02 &middot; Edge</small>Requests</h3>
+            <div class="chips"><span>Cloudflare Workers</span><span>Pages</span><span>Node.js</span></div>
+            <p>Traffic checked, metered and routed before it ever reaches the database.</p>
+          </li>
+          <li class="layer">
+            <h3><small>03 &middot; Data</small>Postgres</h3>
+            <div class="chips"><span>Supabase</span><span>PostgreSQL</span><span>Row level security</span><span>SQL functions</span><span>Migrations</span></div>
+            <p>Schema first. Who may read and write what lives in the database, not in the app.</p>
+          </li>
+          <li class="layer">
+            <h3><small>04 &middot; Money</small>Payments</h3>
+            <div class="chips"><span>Flutterwave</span><span>Wallets</span><span>Ledgers</span><span>Payouts</span></div>
+            <p>Balances in numeric, row-locked updates, retries that never charge twice.</p>
+          </li>
+          <li class="layer">
+            <h3><small>05 &middot; Glue</small>Automation</h3>
+            <div class="chips"><span>n8n</span><span>Python</span><span>Selenium</span></div>
+            <p>The jobs nobody should do by hand, including published n8n community nodes.</p>
+          </li>
+          <li class="layer">
+            <h3><small>06 &middot; Proof</small>Testing</h3>
+            <div class="chips"><span>Vitest</span><span>Playwright</span><span>GitHub Actions</span><span>Claude Code</span></div>
+            <p>Typecheck gates in CI, and tests that fail the day a guard stops guarding.</p>
+          </li>
+        </ol>
       </div>
     </div>
   </section>
 
-  <section class="sec" id="how">
-    <div class="wrap how">
-      <div>
+  <section class="scene" id="how" data-stops="1">
+    <div class="wrap">
+      <div class="panel panel-how reveal">
         <p class="eyebrow">How I work</p>
-        <p class="big" style="margin-top:10px">
+        <p class="big">
           I develop with Claude Code every day: scoping work an agent can carry out,
           driving changes across a whole codebase, and checking the output rather
           than trusting it.
         </p>
-      </div>
-      <div>
         <p class="dim">
           In practice that means typecheck gates in CI, tests that fail when a guard
           stops guarding, and browser checks proving a page really serves rather than
           merely builds. Catching what an agent gets quietly wrong is what lets me
           carry a whole platform alone.
         </p>
-        <div class="also" style="margin-top:24px">
+        <div class="also">
           <div><b>PillPal</b><p class="role">Mobile developer</p><p>Medication adherence app with a paired clinician view, kept in sync through Postgres.</p></div>
           <div><b>SkateSesh</b><p class="role">Prototype engineer, under NDA</p><p>The full working prototype of a skateboarding trick detection product.</p></div>
         </div>
@@ -215,15 +258,17 @@
     </div>
   </section>
 
-  <section class="sec contact" id="contact">
+  <section class="scene scene-contact" id="contact" data-stops="1">
     <div class="wrap">
-      <p class="eyebrow">Contact</p>
-      <h2 style="margin-top:10px">Available for work.</h2>
-      <p>Remote, UTC+1. Tell me what you're building and I'll tell you how I'd build it.</p>
-      <p class="actions">
-        <a class="btn" href="mailto:victorfolorunsoofficial@gmail.com">victorfolorunsoofficial@gmail.com</a>
-        <a class="btn btn-quiet" href="https://github.com/victor-folorunso" target="_blank" rel="noopener">github.com/victor-folorunso</a>
-      </p>
+      <div class="contact reveal">
+        <p class="eyebrow">Contact</p>
+        <h2>Available for work.</h2>
+        <p>Remote, UTC+1. Tell me what you're building and I'll tell you how I'd build it.</p>
+        <p class="actions">
+          <a class="btn" href="mailto:victorfolorunsoofficial@gmail.com">victorfolorunsoofficial@gmail.com</a>
+          <a class="btn btn-quiet" href="https://github.com/victor-folorunso" target="_blank" rel="noopener">github.com/victor-folorunso</a>
+        </p>
+      </div>
     </div>
   </section>
 </main>
