@@ -155,7 +155,7 @@ function pickTier() {
 /* ---------- talking to the 3D world ---------- */
 
 // Clicks and hovers reach the world only where the page has nothing of its own.
-const CONTENT = 'a, button, input, textarea, select, label, .panel, .hero-copy, .contact, .site-bar, .rail, .site-foot, .ticker, .world-tip, dialog';
+const CONTENT = 'a, button, input, textarea, select, label, .panel, .hero-copy, .contact, .site-bar, .rail, .site-foot, .ticker, .world-tip, dialog, .statement-card';
 const isFree = (el) => !(el instanceof Element) || !el.closest(CONTENT);
 
 // A label that follows the pointer over things in the world.
@@ -329,6 +329,56 @@ async function startWorld() {
   }
 }
 
+// "What I do": the card unfolds towards you, its words light up one by one as
+// you scroll, then it folds away upwards. All driven by scroll position.
+function foldStatement(ScrollTrigger) {
+  const sec = document.querySelector('.statement');
+  const card = sec?.querySelector('.statement-card');
+  const text = sec?.querySelector('.statement-text');
+  if (!card || !text) return;
+  const words = text.textContent.trim().split(/\s+/);
+  text.setAttribute('aria-label', words.join(' '));
+  text.textContent = '';
+  const spans = words.map((w, i) => {
+    const s = document.createElement('span');
+    s.className = 'w';
+    s.setAttribute('aria-hidden', 'true');
+    s.textContent = w;
+    text.append(s, i < words.length - 1 ? ' ' : '');
+    return s;
+  });
+  const sm = (a, b, x) => { const t = Math.min(1, Math.max(0, (x - a) / (b - a))); return t * t * (3 - 2 * t); };
+  const shown = new Array(spans.length).fill(-1);
+  const render = (p) => {
+    const inK = sm(0.06, 0.3, p), outK = sm(0.76, 0.97, p);
+    if (outK > 0) {
+      card.style.transformOrigin = '50% 0%';
+      card.style.transform = `translateY(${-outK * 8}vh) rotateX(${outK * 78}deg) scale(${1 - outK * 0.06})`;
+      card.style.opacity = String(1 - sm(0.6, 1, outK));
+      card.style.setProperty('--shade', (outK * 0.75).toFixed(3));
+      card.style.setProperty('--shade-dir', '0deg');
+    } else {
+      card.style.transformOrigin = '50% 100%';
+      card.style.transform = `translateY(${(1 - inK) * 10}vh) rotateX(${-(1 - inK) * 82}deg) scale(${0.9 + inK * 0.1})`;
+      card.style.opacity = String(sm(0, 0.35, inK));
+      card.style.setProperty('--shade', ((1 - inK) * 0.75).toFixed(3));
+      card.style.setProperty('--shade-dir', '180deg');
+    }
+    // Words: dim until the reading point passes them; the newest few glow amber.
+    const lit = sm(0.28, 0.72, p) * (spans.length + 2);
+    spans.forEach((s, i) => {
+      const k = Math.min(1, Math.max(0, lit - i));
+      const q = Math.round(k * 20);
+      if (q === shown[i]) return;
+      shown[i] = q;
+      s.style.opacity = (0.16 + 0.84 * k).toFixed(2);
+      s.classList.toggle('hot', k > 0 && lit - i < 2.2 && lit < spans.length + 1.5);
+    });
+  };
+  render(0);
+  ScrollTrigger.create({ trigger: sec, start: 'top bottom', end: 'bottom top', onUpdate: (st) => render(st.progress), onRefresh: (st) => render(st.progress) });
+}
+
 async function startMotion() {
   try {
     await Promise.all([loadScript('/assets/lib/gsap.min.js'), loadScript('/assets/lib/lenis.min.js')]);
@@ -358,6 +408,7 @@ async function startMotion() {
       scrollTrigger: { trigger: el, start: 'top 88%', once: true },
     });
   });
+  foldStatement(ScrollTrigger);
   gsap.utils.toArray('.reveal-list').forEach((list) => {
     gsap.from(list.children, {
       autoAlpha: 0, y: 22, duration: 0.8, ease: 'power2.out', stagger: 0.06,
