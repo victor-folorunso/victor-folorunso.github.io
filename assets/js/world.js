@@ -1918,6 +1918,92 @@ export async function createWorld(canvas, {
   const caseLight = low ? null : new THREE.PointLight('#ffe2bd', 0, 5.5, 2);
   if (caseLight) tower.add(caseLight);
 
+  /* ----- the runaway boat ----- */
+
+  // A rowboat bobbing beside the Build island, a little sign on its stern.
+  // Click it and it rows off the opposite way to the rest of the site, out
+  // past the start, into open sea and fog, for as long as you let it.
+  const BOAT_AT = new THREE.Vector3(-13, 0, -46);
+  const BOAT_HEADING = new THREE.Vector3(-0.3, 0, 0.954).normalize();
+  const boat = new THREE.Group();
+  const boatBody = new THREE.Group();
+  boat.add(boatBody);
+  {
+    const wood = flat('#8a5a3a', { roughness: 0.85 }), woodDark = flat('#5b3a26', { roughness: 0.9 });
+    // Hull: a box with its ends drawn in to points and its bottom narrowed.
+    const hullGeo = new THREE.BoxGeometry(0.72, 0.26, 1.7, 1, 1, 8);
+    const hp = hullGeo.attributes.position;
+    for (let k = 0; k < hp.count; k++) {
+      const z = hp.getZ(k) / 0.85, y = hp.getY(k);
+      let w = 1 - Math.pow(Math.abs(z), 2.2) * 0.85;
+      if (y < 0) w *= 0.6;
+      hp.setX(k, hp.getX(k) * w);
+      if (y > 0) hp.setY(k, y + Math.pow(Math.abs(z), 3) * 0.12);
+    }
+    hullGeo.computeVertexNormals();
+    const hull = new THREE.Mesh(hullGeo, wood);
+    hull.position.y = 0.1;
+    const floor = new THREE.Mesh(new THREE.BoxGeometry(0.5, 0.02, 1.1), woodDark);
+    floor.position.y = 0.2;
+    const seat = new THREE.Mesh(new THREE.BoxGeometry(0.62, 0.04, 0.16), woodDark);
+    seat.position.set(0, 0.27, 0.1);
+    boatBody.add(hull, floor, seat);
+    // The rower, facing the stern like rowers do.
+    const coat = flat('#d9894f'), skin = flat('#6b4a35'), hat = flat('#2c3446');
+    const torso = new THREE.Mesh(new THREE.CylinderGeometry(0.11, 0.15, 0.36, 8), coat);
+    torso.position.set(0, 0.47, 0.1);
+    const head = new THREE.Mesh(new THREE.SphereGeometry(0.1, 10, 8), skin);
+    head.position.set(0, 0.74, 0.1);
+    const beanie = new THREE.Mesh(new THREE.SphereGeometry(0.105, 10, 6, 0, Math.PI * 2, 0, Math.PI / 2), hat);
+    beanie.position.set(0, 0.76, 0.1);
+    boatBody.add(torso, head, beanie);
+    // Oars on pivots at the sides.
+    const oarGeo = new THREE.CylinderGeometry(0.018, 0.018, 1.15, 6);
+    oarGeo.rotateZ(Math.PI / 2);
+    oarGeo.translate(0.45, 0, 0);
+    const bladeGeo = new THREE.BoxGeometry(0.26, 0.015, 0.1);
+    bladeGeo.translate(0.95, 0, 0);
+    boat.userData.oars = [-1, 1].map((s) => {
+      const pivot = new THREE.Group();
+      pivot.position.set(0.3 * s, 0.33, 0.05);
+      pivot.scale.x = s;
+      const arm = new THREE.Group();
+      arm.add(new THREE.Mesh(oarGeo, wood), new THREE.Mesh(bladeGeo, wood));
+      pivot.add(arm);
+      boatBody.add(pivot);
+      return arm;
+    });
+    // A lantern on the bow, and the sign on a pole at the stern.
+    const lantern = new THREE.Mesh(new THREE.SphereGeometry(0.06, 10, 8), new THREE.MeshBasicMaterial({ color: '#ffd59a' }));
+    lantern.position.set(0, 0.42, 0.88);
+    const pole = new THREE.Mesh(new THREE.CylinderGeometry(0.012, 0.012, 0.7, 6), woodDark);
+    pole.position.set(0, 0.55, -0.78);
+    const signTex = paintTex(512, 160, (x, w, h) => {
+      x.fillStyle = '#f1e6d2'; roundRectPath(x, 4, 4, w - 8, h - 8, 18); x.fill();
+      x.strokeStyle = '#5b3a26'; x.lineWidth = 6; roundRectPath(x, 8, 8, w - 16, h - 16, 16); x.stroke();
+      x.fillStyle = '#3a2416'; x.textAlign = 'center'; x.textBaseline = 'middle';
+      x.font = `800 46px ${DISPLAY}`; x.fillText('RUN AWAY', w / 2, 56);
+      x.font = `700 38px ${DISPLAY}`; x.fillText('FROM VICTOR', w / 2, 112);
+    });
+    const sign = new THREE.Mesh(new THREE.PlaneGeometry(0.62, 0.2), new THREE.MeshBasicMaterial({ map: signTex, side: THREE.DoubleSide }));
+    sign.position.set(0, 0.86, -0.78);
+    sign.rotation.y = -Math.PI / 2;
+    boat.userData.sign = sign;
+    boatBody.add(lantern, pole, sign);
+  }
+  boat.position.copy(BOAT_AT);
+  // Bow pointing the way it will row (+z is the bow).
+  const BOAT_YAW = Math.atan2(BOAT_HEADING.x, BOAT_HEADING.z);
+  const BOAT_REST = BOAT_YAW + 1.45; // resting side-on to the reader, sign facing them
+  boat.rotation.y = BOAT_REST;
+  boat.scale.setScalar(1.5);
+  scene.add(boat);
+  const escape = { on: false, k: 0, dist: 0, speed: 0, yaw: BOAT_REST };
+  const WATER_STEP = 420 / seg;
+  const MIST = new THREE.Color('#5a5566');
+  const UP = new THREE.Vector3(0, 1, 0), chaseUp = new THREE.Vector3(0, 3.4, 0), tmpC = new THREE.Color();
+  const chase = { pos: new THREE.Vector3(), tgt: new THREE.Vector3() };
+
   /* ----- what can be pointed at and clicked ----- */
 
   // Each pickable root carries { kind, label, ... }. Raycasts walk up from the
@@ -1936,6 +2022,7 @@ export async function createWorld(canvas, {
   const sitePicks = frames.map((fr, i) => pickable(fr, { kind: 'site', label: `${SITES[i].name} \u00b7 visit \u2197`, href: SITE_HREF[i] }));
   const layerPicks = slabs.map((s, i) => pickable(s.group, { kind: 'layer', label: LAYERS[i][1], index: i, near: 40 }));
   pickable(blob, { kind: 'blob', label: 'Poke me' });
+  pickable(boat, { kind: 'boat', label: 'Run away from Victor', near: 45 });
   pickable(dino, { kind: 'dino', label: 'Say hi', near: 70 });
   pickable(bulb, { kind: 'story', index: 0, label: 'Have an idea', noScale: true });
   pickable(person, { kind: 'story', index: 0, label: 'Have an idea' });
@@ -2103,6 +2190,9 @@ export async function createWorld(canvas, {
         slabs[pk.index].flash = 1;
         onPick({ layer: pk.index });
         break;
+      case 'boat':
+        if (!escape.on) onPick({ runaway: true });
+        break;
       case 'blob':
         toy.poke = 1;
         toy.shift += 1;
@@ -2223,6 +2313,45 @@ export async function createWorld(canvas, {
     sunLight.color.copy(cur.dirCol); sunLight.intensity = cur.dirInt;
     sunLight.position.copy(cur.sun).multiplyScalar(60);
 
+    // Running away: the boat rows off and the camera follows it, the fog
+    // closing in; coming back hands the camera to the scroll again.
+    escape.k += ((escape.on ? 1 : 0) - escape.k) * damp(dt, escape.on ? 0.9 : 1.6);
+    if (escape.on) {
+      escape.speed = Math.min(2.2, escape.speed + dt * 0.5);
+      escape.dist += escape.speed * dt;
+      escape.yaw += (BOAT_YAW - escape.yaw) * damp(dt, 1.2);
+    } else if (escape.k < 0.01 && escape.dist) {
+      escape.dist = 0; escape.speed = 0; escape.yaw = BOAT_REST;
+    }
+    if (escape.k > 0.001) {
+      const wob = Math.sin(t * 0.25) * 0.08;
+      tmpW.copy(BOAT_HEADING).applyAxisAngle(UP, wob);
+      chase.pos.copy(boat.position).addScaledVector(tmpW, -9).add(chaseUp);
+      chase.tgt.copy(boat.position).addScaledVector(tmpW, 8).setY(0.2);
+      want.pos.lerp(chase.pos, escape.k);
+      want.tgt.lerp(chase.tgt, escape.k);
+      const fd = lerp(cur.fogD, 0.05, escape.k);
+      U.uFogDensity.value = fd; scene.fog.density = fd;
+      tmpC.copy(cur.fog).lerp(MIST, escape.k * 0.6);
+      U.uFogColor.value.copy(tmpC); scene.fog.color.copy(tmpC);
+      // The sea follows along, on its own grid so the waves don't jump.
+      const cx = camPos.x + BOAT_HEADING.x * 120, cz = camPos.z + BOAT_HEADING.z * 120;
+      water.position.set(Math.round(cx / WATER_STEP) * WATER_STEP, 0, Math.round(cz / WATER_STEP) * WATER_STEP);
+    } else if (water.position.x !== 0) water.position.set(0, 0, -90);
+    boat.position.copy(BOAT_AT).addScaledVector(BOAT_HEADING, escape.dist);
+    boat.rotation.y = escape.on || escape.dist ? escape.yaw : BOAT_REST;
+    boat.userData.sign.rotation.y = -Math.PI / 2 - (Math.PI / 2) * escape.k; // turns to face the chase camera
+    {
+      const rate = escape.on ? 2.6 : 0.9, ph = t * rate;
+      boat.userData.oars.forEach((arm) => {
+        arm.rotation.y = Math.sin(ph) * 0.55;
+        arm.rotation.z = -0.35 + Math.cos(ph) * 0.18;
+      });
+      boatBody.position.y = Math.sin(t * 1.4) * 0.04 + 0.02;
+      boatBody.rotation.z = Math.sin(t * 1.1) * 0.05;
+      boatBody.rotation.x = Math.sin(t * 0.9) * 0.03 - (escape.on ? 0.03 : 0);
+    }
+
     const k = first || SNAP ? 1 : damp(dt, 6.5);
     camPos.lerp(want.pos, k);
     camTgt.lerp(want.tgt, k);
@@ -2238,8 +2367,8 @@ export async function createWorld(canvas, {
     // Centre the scene in the room right of the words (edge = where they end).
     const edge = THREE.MathUtils.clamp(getTextEdge() || 0.5, 0, 0.72);
     const room = THREE.MathUtils.clamp(edge / 2, 0.1, 0.34);
-    const wantSide = wide ? lerp(KEYS[i].side, KEYS[i + 1].side, f) * room : 0;
-    const wantLift = wide ? 0 : 0.27 * (1 - (i === n - 1 ? f : 0));
+    const wantSide = (wide ? lerp(KEYS[i].side, KEYS[i + 1].side, f) * room : 0) * (1 - escape.k);
+    const wantLift = (wide ? 0 : 0.27 * (1 - (i === n - 1 ? f : 0))) * (1 - escape.k);
     side += (wantSide - side) * (first || SNAP ? 1 : damp(dt, 5));
     lift += (wantLift - lift) * (first || SNAP ? 1 : damp(dt, 5));
     camera.setViewOffset(W, H, -side * W, lift * H, W, H);
@@ -2560,6 +2689,10 @@ export async function createWorld(canvas, {
     },
     loaded: Promise.all(ready),
     // Light up the 3D twin of a list item the reader is pointing at.
+    // Rowing away into the fog, and back.
+    runAway() { escape.on = true; },
+    comeBack() { escape.on = false; },
+    get distance() { return escape.dist; },
     focus(kind, index) {
       const list = { app: appPicks, site: sitePicks, layer: layerPicks }[kind];
       focusPick = (list && index != null && list[index]) || null;

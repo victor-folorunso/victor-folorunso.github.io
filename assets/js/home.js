@@ -155,7 +155,7 @@ function pickTier() {
 /* ---------- talking to the 3D world ---------- */
 
 // Clicks and hovers reach the world only where the page has nothing of its own.
-const CONTENT = 'a, button, input, textarea, select, label, .panel, .hero-copy, .contact, .site-bar, .rail, .site-foot, .ticker, .world-tip, dialog, .statement-card, .wish';
+const CONTENT = 'a, button, input, textarea, select, label, .panel, .hero-copy, .contact, .site-bar, .rail, .site-foot, .ticker, .world-tip, dialog, .statement-card, .wish, .runaway';
 const isFree = (el) => !(el instanceof Element) || !el.closest(CONTENT);
 
 // A label that follows the pointer over things in the world.
@@ -215,6 +215,8 @@ function onPick(action, line) {
     setTimeout(openGallery, 650);
   } else if (action.wish) {
     showWish(lastClick.x, lastClick.y);
+  } else if (action.runaway) {
+    runAway();
   }
 }
 
@@ -227,6 +229,84 @@ function firstStop(id) {
   }
   return 0;
 }
+
+/* ---------- the runaway boat: rowing off into the fog ---------- */
+
+let worldRef = null;
+const RUN_LINES = [
+  "It's very quiet out here.",
+  'Just you, the sea and the fog.',
+  'Victor would have shipped your app by now.',
+  'Somewhere back there, a developer is available for work.',
+  'Still rowing. Arms are fine. Probably.',
+  'Nobody has ever reached the end. There isn\u2019t one.',
+  'The fog says hi.',
+  'You could turn back. Just saying.',
+];
+const runBox = document.createElement('div');
+runBox.className = 'runaway';
+runBox.setAttribute('role', 'dialog');
+runBox.setAttribute('aria-label', 'Running away from Victor');
+runBox.innerHTML = `
+  <p class="runaway-title">You ran away from Victor.</p>
+  <p class="runaway-dist" aria-live="off"></p>
+  <p class="runaway-line" aria-live="polite"></p>
+  <div class="runaway-actions">
+    <button type="button" class="btn" data-run="hire">Row back and hire Victor <span aria-hidden="true">&rarr;</span></button>
+    <button type="button" class="runaway-quiet" data-run="back">Just take me back</button>
+  </div>`;
+document.body.append(runBox);
+const runDist = runBox.querySelector('.runaway-dist'), runLine = runBox.querySelector('.runaway-line');
+let running = null;
+function runAway() {
+  if (!worldRef || running) return;
+  running = { y: window.scrollY, line: 0, timers: [] };
+  worldRef.runAway();
+  lenis?.stop();
+  root.classList.add('is-running');
+  runLine.textContent = '';
+  runLine.classList.remove('in');
+  runBox.querySelectorAll('.runaway > *').forEach((el) => el.classList.remove('in'));
+  // The card arrives a piece at a time once the boat is under way.
+  [...runBox.children].forEach((el, i) => running.timers.push(setTimeout(() => el.classList.add('in'), 1600 + i * 700)));
+  const tickDist = () => {
+    const m = Math.round(worldRef.distance * 9);
+    runDist.textContent = m < 1000 ? `${m} m from Victor, and counting` : `${(m / 1000).toFixed(2)} km from Victor, and counting`;
+  };
+  tickDist();
+  running.timers.push(setInterval(tickDist, 250));
+  const nextLine = () => {
+    runLine.classList.remove('in');
+    running.timers.push(setTimeout(() => {
+      runLine.textContent = RUN_LINES[running.line++ % RUN_LINES.length];
+      runLine.classList.add('in');
+    }, 450));
+  };
+  running.timers.push(setTimeout(() => { nextLine(); running.timers.push(setInterval(nextLine, 7000)); }, 5200));
+}
+function comeBack(hire) {
+  if (!running) return;
+  running.timers.forEach((id) => { clearTimeout(id); clearInterval(id); });
+  const { y } = running;
+  running = null;
+  worldRef.comeBack();
+  root.classList.remove('is-running');
+  runBox.querySelectorAll('.runaway > *').forEach((el) => el.classList.remove('in'));
+  lenis?.start();
+  if (hire) {
+    scrollToY(document.documentElement.scrollHeight);
+    const mail = document.querySelector('#contact .actions .btn');
+    setTimeout(() => {
+      mail?.classList.add('is-wished');
+      setTimeout(() => mail?.classList.remove('is-wished'), 5000);
+    }, 1500);
+  } else window.scrollTo(0, y);
+}
+runBox.addEventListener('click', (e) => {
+  const b = e.target.closest('[data-run]');
+  if (b) comeBack(b.dataset.run === 'hire');
+});
+document.addEventListener('keydown', (e) => { if (e.key === 'Escape' && running) comeBack(false); });
 
 /* ---------- the comet's wish, told one line at a time ---------- */
 
@@ -364,6 +444,7 @@ async function startWorld() {
       onReady: () => root.classList.add('world-ready'),
     });
     linkLists(world);
+    worldRef = world;
   } catch (err) {
     console.warn('3D world unavailable, keeping the painted backdrop.', err);
     root.classList.remove('has-world');
