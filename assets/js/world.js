@@ -1565,7 +1565,12 @@ export async function createWorld(canvas, {
     dino: ['Rawr! Hire Victor. Rawr!', 'Rawr means "ship it".', 'Built from 16 shapes, no 3D model.', 'I only eat leaves. And bugs in your code.', 'Rawr! Hire Victor. Rawr!'],
     story: [['Eureka!', 'Another idea.'], ['Sketching it again.', 'Version two.'], ['Rebuilding, block by block.', 'Compiles first time. Sure.'], ['3, 2, 1... liftoff!', 'Launched again.'], ['Update shipped.', 'Better every week.']],
     cottage: ["I'm not a nerd. Welcome to my cottage."],
-    lighthouse: ['Checking, not trusting.', 'Flash!'],
+    lighthouse: [
+      'Lost at sea with an app idea? Follow the light to Victor.',
+      'I spot bugs before they reach the shore.',
+      'Flash! That was the signal to hire Victor.',
+      'Ships sink. Victor\'s launches don\'t.',
+    ],
     comet: ['You wished to hire Victor. Wish granted! Contact him now.', 'Wish granted. His inbox is open.', 'Shooting stars! Make it a second wish: Victor, full time.'],
   };
   const sayIdx = {};
