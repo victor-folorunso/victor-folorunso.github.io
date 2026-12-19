@@ -1950,7 +1950,6 @@ export async function createWorld(canvas, {
   pickable(comet, { kind: 'comet', label: 'Make a wish', near: 1000, noScale: true });
 
   const SAY = {
-    blob: ['Boing.', 'Made of moving noise.', 'Again!', 'New colours.'],
     dino: ['Rawr! Hire Victor. Rawr!', 'Rawr means "ship it".', 'Built from 16 shapes, no 3D model.', 'I only eat leaves. And bugs in your code.', 'Rawr! Hire Victor. Rawr!'],
     story: [['Eureka!', 'Another idea.'], ['Sketching it again.', 'Version two.'], ['Rebuilding, block by block.', 'Compiles first time. Sure.'], ['3, 2, 1... liftoff!', 'Launched again.'], ['Update shipped.', 'Better every week.']],
     cottage: ["I'm not a nerd. Welcome to my cottage."],
@@ -2034,6 +2033,64 @@ export async function createWorld(canvas, {
     return null;
   }
 
+  // The blob keeps count. It tells a little story over the first pokes,
+  // notices when it's being poked fast or after a long pause, and forgets
+  // everything after a few quiet minutes.
+  const POKES = [
+    'Ouch.',
+    'You poked me again.',
+    'Why do you keep poking me?',
+    "Yep, you're bored. Just hire me already. Get in touch is right there.",
+    'Okay, really. Stop poking me.',
+    'Wait... that tickles.',
+    "Poke me again and I'll tell you a secret.",
+    'Secret: you can shoo the birds on this site. Try it.',
+    'Another one: my cottage is hidden somewhere out there.',
+    'And you can make a wish on the shooting star.',
+    "That's all my secrets. I'm just a blob now.",
+    'Still poking? Victor likes persistence too.',
+    'At this point you owe me a job offer.',
+  ];
+  const POKES_AFTER = [
+    (n) => `Poke number ${n}. New personal best?`,
+    () => 'Boing.',
+    () => 'You could be reading about the apps instead.',
+    (n) => `${n} pokes. I'm putting this on my CV.`,
+    () => 'I bruise in colours, you know.',
+    () => 'Fine. Poke away. I live here.',
+  ];
+  const RAPID = [
+    'Whoa, whoa. One at a time.',
+    'Are you speedrunning me?',
+    (n, secs) => `${n} pokes in ${secs} seconds. Calm down.`,
+    'Okay, drummer.',
+    'My jelly needs a minute.',
+  ];
+  const YELPS = ['Oof.', 'Hey!', 'Ow.', 'Boing.', 'Eep.'];
+  const poke = { n: 0, last: 0, streak: 0, streakStart: 0, rapid: 0, story: 0 };
+  function pokeLine() {
+    const now = performance.now(), gap = now - poke.last;
+    if (gap > 4 * 60 * 1000) Object.assign(poke, { n: 0, streak: 0, rapid: 0, story: 0 });
+    poke.last = now;
+    poke.n++;
+    // Fast pokes, under half a second apart, build a streak.
+    if (gap < 450) poke.streak++;
+    else { poke.streak = 1; poke.streakStart = now; }
+    // In a fast burst the story waits (nobody can read it that fast): short
+    // yelps, and every third poke a remark about the speed.
+    if (poke.streak >= 3) {
+      if (poke.streak % 3 === 0) {
+        const r = RAPID[poke.rapid++ % RAPID.length];
+        return typeof r === 'function' ? r(poke.streak, ((now - poke.streakStart) / 1000).toFixed(1)) : r;
+      }
+      return YELPS[(poke.streak + poke.n) % YELPS.length];
+    }
+    if (poke.story > 2 && gap > 25000 && gap <= 4 * 60 * 1000) return "Oh, you're back. Where were we?";
+    const i = poke.story++;
+    if (i < POKES.length) return POKES[i];
+    return POKES_AFTER[(i - POKES.length) % POKES_AFTER.length](poke.n);
+  }
+
   function activate(pk) {
     switch (pk.kind) {
       case 'app':
@@ -2052,7 +2109,7 @@ export async function createWorld(canvas, {
         tmpW.set(hero.position.x, 0.35, hero.position.z);
         burst(tmpW, '#ffc890', { flat: true, size: 2.2, life: 1.2 });
         burst(tmpW, '#b48cff', { flat: true, size: 1.6, life: 1.1, delay: 0.15 });
-        onPick(null, say('blob'));
+        onPick(null, pokeLine());
         break;
       case 'dino':
         dinoState.roar = 1;
