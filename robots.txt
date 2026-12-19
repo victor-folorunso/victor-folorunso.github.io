@@ -23,6 +23,7 @@ User-agent: MistralAI-User
 Allow: /
 
 Sitemap: https://victor-folorunso.github.io/sitemap.xml
+Sitemap: https://victor-folorunso.github.io/apps/sitemap.xml
 Sitemap: https://victor-folorunso.github.io/vi-studio/sitemap.xml
 
 # Vi Studio's docs in plain Markdown for AI assistants:
