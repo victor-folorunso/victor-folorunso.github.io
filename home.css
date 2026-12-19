@@ -354,3 +354,14 @@ html.world-hover, html.world-hover body { cursor: pointer; }
 @media (max-width: 699px) {
   .has-world .scene-journey .step { align-items: flex-end; padding-bottom: 7vh; }
 }
+
+/* ---------- the intro paragraph, opening the journey ---------- */
+.journey-intro .panel { max-width: 640px; }
+.journey-intro .lede {
+  font-family: var(--display); font-size: clamp(1.2rem, 2.1vw, 1.6rem); line-height: 1.45;
+  color: #f2ebdf; margin-top: 10px;
+}
+.scene-journey .journey-intro + .step { margin-top: 48px; }
+.has-world .scene-journey .journey-intro { min-height: 90vh; display: flex; align-items: center; }
+.has-world .scene-journey .journey-intro + .step { margin-top: 0; }
+@media (min-width: 900px) { .has-world .journey-intro .panel { max-width: clamp(460px, 44vw, 680px); } }
