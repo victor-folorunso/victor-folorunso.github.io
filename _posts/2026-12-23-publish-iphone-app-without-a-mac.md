@@ -21,7 +21,7 @@ It doesn't. I now have three apps on the App Store: [ContactSync](/apps/contacts
 
 ## What you actually need
 
-- **An Apple Developer account.** $99 a year, and one account covers every app. I paid on 17 November 2026 and was approved two days later.
+- **An Apple Developer account.** $99 a year, and one account covers every app. My approval took two days.
 - **A Mac in the cloud.** Apple's build tools only run on macOS, so something has to be a Mac. It just doesn't have to be yours.
 - **An iPhone.** There's no iPhone simulator on Windows. My own phone is the first real test every time.
 
@@ -58,6 +58,6 @@ I push a tag from Windows, and a while later the new build is on my iPhone. One 
 
 ## Was it worth it?
 
-LINKING went live on 24 November, seven days after I paid for the account. No Mac, no rented office, just a laptop, a phone and patience with forms.
+LINKING went live on 24 November 2026, the same month I signed up. No Mac, just a laptop, a phone and patience with forms.
 
 If you're on Windows and putting it off because of the Mac, stop putting it off.

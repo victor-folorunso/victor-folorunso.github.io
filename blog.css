@@ -139,3 +139,5 @@
   .me .btns .btn { flex: 1; justify-content: center; }
 }
 @media (prefers-reduced-motion: reduce) { .post-card, .post-card .cover img, .me-photo img, .made a { transition: none; } }
+
+.pg-head .eyebrow { color: var(--accent); font-size: .85rem; }

@@ -29,3 +29,15 @@ Do not create files or folders with these names here:
   linked from Google Play)
 - `/vi-studio/` (repo `vi-studio`: the Vi Studio website, listed on
   /websites/)
+
+## Blog and about page
+
+- A post is one Markdown file in `_posts/`, named `YYYY-MM-DD-short-title.md`.
+  Copy `_drafts/template.md`; it shows pictures, videos, YouTube and galleries.
+  Media goes in `blog/media/` (resize pictures to about 1600px wide first).
+- GitHub Pages (Jekyll) builds it on push to `main`. The blog list, feed,
+  sitemap, `llms.txt` and structured data update by themselves.
+- Push to `redesign-3d` first: the "Site check" action builds the site the same
+  way and keeps the result for download.
+- Posts are in Victor's name: only true things, and he reads them before they go live.
+- `about/index.html` holds the bio. Its questions feed the page and the structured data.

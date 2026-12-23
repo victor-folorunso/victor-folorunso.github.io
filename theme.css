@@ -127,3 +127,5 @@ p { margin: 0; }
   .btn, .tile { transition: none; }
   .btn:hover, .tile:hover { transform: none; }
 }
+
+@media (max-width: 345px) { .site-nav a { padding: 6px 5px; } }

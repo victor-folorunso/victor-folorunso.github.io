@@ -1,6 +1,6 @@
 # Folorunso Victor Wonderful, personal website
 
-Plain HTML, CSS and JavaScript, no framework, no build step. The home page is
+Plain HTML, CSS and JavaScript, no framework, no build step (GitHub Pages turns the blog posts into pages). The home page is
 a 3D world drawn live with Three.js, scrolled with GSAP, ScrollTrigger and
 Lenis (all copied into `assets/lib/`, nothing loaded from a CDN). Served by
 GitHub Pages at https://victor-folorunso.github.io/
@@ -49,3 +49,15 @@ account) must stay at the root of the published site, whatever happens to
 the design. `/apps/`, `/linking-privacy/` and `/vi-studio/` are served by other
 repos, so nothing here may use those names. Details for anyone, or any AI agent,
 editing this repo: `AGENTS.md`.
+
+## Blog and about page
+
+- A post is one Markdown file in `_posts/`, named `YYYY-MM-DD-short-title.md`.
+  Copy `_drafts/template.md`; it shows pictures, videos, YouTube and galleries.
+  Media goes in `blog/media/` (resize pictures to about 1600px wide first).
+- GitHub Pages (Jekyll) builds it on push to `main`. The blog list, feed,
+  sitemap, `llms.txt` and structured data update by themselves.
+- Push to `redesign-3d` first: the "Site check" action builds the site the same
+  way and keeps the result for download.
+- Posts are in Victor's name: only true things, and he reads them before they go live.
+- `about/index.html` holds the bio. Its questions feed the page and the structured data.
