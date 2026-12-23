@@ -1,0 +1,23 @@
+---
+layout: null
+---
+<?xml version="1.0" encoding="utf-8"?>
+<feed xmlns="http://www.w3.org/2005/Atom">
+  <title>Victor Folorunso's blog</title>
+  <link href="{{ '/blog/feed.xml' | absolute_url }}" rel="self"/>
+  <link href="{{ '/blog/' | absolute_url }}"/>
+  <id>{{ '/blog/' | absolute_url }}</id>
+  <updated>{{ site.posts.first.date | date_to_xmlschema }}</updated>
+  <author><name>Victor Folorunso</name><uri>{{ '/about/' | absolute_url }}</uri></author>
+{%- for p in site.posts limit: 20 %}
+  <entry>
+    <title>{{ p.title | xml_escape }}</title>
+    <link href="{{ p.url | absolute_url }}"/>
+    <id>{{ p.url | absolute_url }}</id>
+    <published>{{ p.date | date_to_xmlschema }}</published>
+    <updated>{{ p.updated | default: p.date | date_to_xmlschema }}</updated>
+    <summary>{{ p.description | xml_escape }}</summary>
+    <content type="html">{{ p.content | replace: 'src="/', 'src="https://victor-folorunso.github.io/' | replace: 'href="/', 'href="https://victor-folorunso.github.io/' | xml_escape }}</content>
+  </entry>
+{%- endfor %}
+</feed>

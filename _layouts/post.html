@@ -1,0 +1,32 @@
+---
+layout: base
+---
+{%- assign mins = content | strip_html | number_of_words | divided_by: 200 | plus: 1 -%}
+<div class="progress" aria-hidden="true"></div>
+<article class="post">
+<header class="post-head">
+<a class="crumb" href="/blog/">&larr; Blog</a>
+<h1>{{ page.title }}</h1>
+<p class="by"><img src="/assets/avatar.jpg" alt="" width="40" height="40"><span><a href="/about/" rel="author">Victor Folorunso</a><br><time datetime="{{ page.date | date_to_xmlschema }}">{{ page.date | date: "%-d %B %Y" }}</time>{% if page.updated %} &middot; updated {{ page.updated | date: "%-d %B %Y" }}{% endif %} &middot; {{ mins }} min read</span></p>
+</header>
+{%- if page.cover and page.hide_cover != true %}
+<img class="post-cover" src="{{ page.cover }}" alt="{{ page.cover_alt | escape }}" fetchpriority="high">
+{%- endif %}
+{%- if page.answer %}
+<aside class="answer glass" aria-label="The short answer"><b>The short answer</b>{{ page.answer | markdownify }}</aside>
+{%- endif %}
+<div class="post-body">
+{{ content | replace: '<img src', '<img loading="lazy" decoding="async" src' }}
+</div>
+{%- if page.faq %}{% include faq.html %}{% endif %}
+{%- if page.tags.size > 0 %}<p class="chips post-tags">{% for t in page.tags %}<span class="chip">{{ t }}</span>{% endfor %}</p>{% endif %}
+<aside class="author glass">
+<img src="/assets/avatar.jpg" alt="Victor Folorunso" width="64" height="64" loading="lazy">
+<div><b>I'm Victor.</b><p>I build apps and websites end to end, from Oyo, Nigeria. Got something you want built?</p>
+<p class="btns"><a class="btn" href="mailto:victorfolorunsoofficial@gmail.com">Get in touch</a><a class="quiet-link" href="/about/">More about me</a></p></div>
+</aside>
+</article>
+{%- assign others = site.posts | where_exp: "p", "p.url != page.url" -%}
+{%- if others.size > 0 %}
+<section class="more-posts"><h2>Keep reading</h2><div class="post-grid">{% for p in others limit: 2 %}{% include card.html post=p level=3 %}{% endfor %}</div></section>
+{%- endif %}

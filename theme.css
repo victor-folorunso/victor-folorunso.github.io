@@ -58,7 +58,8 @@ p { margin: 0; }
 .site-nav a[aria-current="page"] { color: var(--text); background: var(--panel-2); }
 @media (max-width: 520px) {
   .site-name .full { display: none; }
-  .site-nav a { padding: 6px 9px; }
+  .site-nav a { padding: 6px 8px; }
+  .site-nav .nav-contact { display: none; } /* phones: it is at the foot of the home page and on /about/ */
 }
 
 /* Buttons */

@@ -1,0 +1,2 @@
+{%- comment %} {% raw %}{% include photo.html src="/blog/media/a.jpg" alt="what's in it" caption="optional" wide="yes" %}{% endraw %} {% endcomment -%}
+<figure class="photo{% if include.wide %} wide{% endif %}"><img src="{{ include.src }}" alt="{{ include.alt | escape }}">{% if include.caption %}<figcaption>{{ include.caption }}</figcaption>{% endif %}</figure>

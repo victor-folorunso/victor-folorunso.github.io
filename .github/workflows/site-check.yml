@@ -1,0 +1,17 @@
+# Builds the site with the same builder GitHub Pages uses, so a broken post is
+# caught here. The result can be downloaded and looked at before going live.
+name: Site check
+on:
+  push:
+    branches: [redesign-3d]
+permissions:
+  contents: read
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/jekyll-build-pages@v1
+        with: { source: ./, destination: ./_site }
+      - uses: actions/upload-artifact@v4
+        with: { name: site, path: _site, retention-days: 3 }

@@ -1,0 +1,3 @@
+{%- comment %} Several pictures side by side: {% raw %}{% include gallery.html images="/a.jpg | what's in it ; /b.jpg | what's in it" caption="optional" %}{% endraw %}  Add phones="yes" for app screenshots. {% endcomment -%}
+{%- assign list = include.images | split: ";" -%}
+<figure class="shots{% if include.phones %} phones{% endif %}"><div class="row">{% for i in list %}{% assign p = i | split: "|" %}<img src="{{ p[0] | strip }}" alt="{{ p[1] | strip | escape }}">{% endfor %}</div>{% if include.caption %}<figcaption>{{ include.caption }}</figcaption>{% endif %}</figure>

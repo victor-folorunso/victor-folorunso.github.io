@@ -1,0 +1,2 @@
+{%- comment %} {% raw %}{% include video.html file="/blog/media/clip.mp4" poster="/blog/media/clip.jpg" caption="What it shows" %}{% endraw %}  Add tall="yes" for a phone recording. {% endcomment -%}
+<figure class="clip{% if include.tall %} tall{% endif %}"><video controls playsinline preload="none"{% if include.poster %} poster="{{ include.poster }}"{% endif %}><source src="{{ include.file }}" type="video/mp4"></video>{% if include.caption %}<figcaption>{{ include.caption }}</figcaption>{% endif %}</figure>

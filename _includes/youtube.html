@@ -1,0 +1,2 @@
+{%- comment %} {% raw %}{% include youtube.html id="VIDEO_ID" title="What it shows" %}{% endraw %} {% endcomment -%}
+<figure class="clip"><iframe src="https://www.youtube-nocookie.com/embed/{{ include.id }}" title="{{ include.title | escape }}" loading="lazy" allow="fullscreen; picture-in-picture" allowfullscreen></iframe>{% if include.title %}<figcaption>{{ include.title }}</figcaption>{% endif %}</figure>

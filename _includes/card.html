@@ -1,0 +1,9 @@
+{%- assign p = include.post -%}
+{%- assign mins = p.content | strip_html | number_of_words | divided_by: 200 | plus: 1 -%}
+<a class="post-card glass{% if include.lead %} lead{% endif %}" href="{{ p.url }}">
+<span class="cover{% unless p.cover %} plain{% endunless %}" aria-hidden="true">{% if p.cover %}<img src="{{ p.cover }}" alt=""{% if include.lead %} fetchpriority="high"{% else %} loading="lazy"{% endif %} decoding="async">{% else %}<b>{{ p.title | slice: 0 }}</b>{% endif %}</span>
+<span class="txt"><span class="meta"><time datetime="{{ p.date | date_to_xmlschema }}">{{ p.date | date: "%-d %b %Y" }}</time> &middot; {{ mins }} min read</span>
+<span class="t" role="heading" aria-level="{{ include.level | default: 2 }}">{{ p.title }}</span>
+<span class="d">{{ p.description | default: p.excerpt | strip_html | truncate: 150 }}</span>
+<span class="go">Read it &rarr;</span></span>
+</a>

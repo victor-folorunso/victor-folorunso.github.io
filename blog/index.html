@@ -1,0 +1,18 @@
+---
+layout: base
+nav: blog
+title: Victor's blog
+seo_title: Blog - apps, games and websites, by Victor Folorunso
+description: Updates and notes from Victor Folorunso, an app and web developer in Oyo, Nigeria. What I'm building, how I build it, and whatever else I feel like posting.
+---
+<div class="pg-head">
+<p class="eyebrow">Blog</p>
+<h1>What I'm <em>up to</em></h1>
+<p>What I'm building, how I build it, and whatever else I feel like posting.</p>
+</div>
+<div class="post-grid">
+{%- for post in site.posts %}
+{%- if forloop.first %}{% include card.html post=post lead=true %}{% else %}{% include card.html post=post %}{% endif %}
+{%- endfor %}
+</div>
+<p class="feed-note"><a class="quiet-link" href="/blog/feed.xml">Follow with a feed reader (RSS)</a></p>

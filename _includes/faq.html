@@ -1,0 +1,6 @@
+<section class="faq" aria-labelledby="faq-h">
+<h2 id="faq-h">{{ include.title | default: "Quick questions" }}</h2>
+{%- for f in page.faq %}
+<details class="glass"{% if forloop.first %} open{% endif %}><summary><h3>{{ f.q }}</h3></summary><div>{{ f.a | markdownify }}</div></details>
+{%- endfor %}
+</section>

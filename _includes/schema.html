@@ -1,0 +1,22 @@
+{%- comment %} What each page is, for Google and AI assistants. {% endcomment -%}
+{%- assign home = '/' | absolute_url -%}
+{%- capture victor %}{"@type":"Person","@id":"{{ home }}#victor","name":"Folorunso Victor Wonderful","alternateName":["Victor Folorunso","Folorunso Victor"],"jobTitle":"App and web developer","url":"{{ home }}about/","image":"{{ home }}images/portrait.jpg","email":"victorfolorunsoofficial@gmail.com","address":{"@type":"PostalAddress","addressLocality":"Oyo","addressRegion":"Oyo","addressCountry":"NG"},"sameAs":["https://github.com/victor-folorunso"]}{% endcapture -%}
+<script type="application/ld+json">
+{"@context":"https://schema.org","@graph":[
+{%- if page.date %}
+{"@type":"BlogPosting","@id":"{{ page.url | absolute_url }}#post","mainEntityOfPage":"{{ page.url | absolute_url }}","headline":{{ page.title | jsonify }},"description":{{ page.description | default: page.excerpt | strip_html | strip_newlines | jsonify }},"image":"{{ page.cover | default: '/images/og.jpg' | absolute_url }}","datePublished":"{{ page.date | date_to_xmlschema }}","dateModified":"{{ page.updated | default: page.date | date_to_xmlschema }}","wordCount":{{ content | strip_html | number_of_words }},"inLanguage":"en",{% if page.tags.size > 0 %}"keywords":{{ page.tags | jsonify }},{% endif %}"author":{"@id":"{{ home }}#victor"},"publisher":{"@id":"{{ home }}#victor"},"isPartOf":{"@id":"{{ home }}blog/#blog"}},
+{%- if page.video %}
+{"@type":"VideoObject","name":{{ page.video.title | jsonify }},"description":{{ page.video.description | default: page.description | jsonify }},"contentUrl":"{{ page.video.file | absolute_url }}","thumbnailUrl":"{{ page.video.poster | default: page.cover | absolute_url }}","uploadDate":"{{ page.date | date_to_xmlschema }}"{% if page.video.duration %},"duration":"{{ page.video.duration }}"{% endif %}},
+{%- endif %}
+{%- elsif page.nav == 'blog' %}
+{"@type":"Blog","@id":"{{ home }}blog/#blog","url":"{{ home }}blog/","name":"Victor Folorunso's blog","description":{{ page.description | jsonify }},"inLanguage":"en","author":{"@id":"{{ home }}#victor"},"blogPost":[{% for p in site.posts limit: 20 %}{"@type":"BlogPosting","headline":{{ p.title | jsonify }},"url":"{{ p.url | absolute_url }}","datePublished":"{{ p.date | date_to_xmlschema }}"}{% unless forloop.last %},{% endunless %}{% endfor %}]},
+{%- elsif page.nav == 'about' %}
+{"@type":["ProfilePage","AboutPage"],"@id":"{{ home }}about/#page","url":"{{ home }}about/","name":{{ page.title | jsonify }},"mainEntity":{"@id":"{{ home }}#victor"},"isPartOf":{"@id":"{{ home }}#site"},"dateModified":"{{ page.updated | date_to_xmlschema }}"},
+{%- endif %}
+{%- if page.faq %}
+{"@type":"FAQPage","mainEntity":[{% for f in page.faq %}{"@type":"Question","name":{{ f.q | jsonify }},"acceptedAnswer":{"@type":"Answer","text":{{ f.a | markdownify | strip_html | strip | jsonify }}}}{% unless forloop.last %},{% endunless %}{% endfor %}]},
+{%- endif %}
+{{ victor }},
+{"@type":"BreadcrumbList","itemListElement":[{"@type":"ListItem","position":1,"name":"Victor Folorunso","item":"{{ home }}"}{% if page.nav == 'about' %},{"@type":"ListItem","position":2,"name":"About","item":"{{ home }}about/"}{% else %},{"@type":"ListItem","position":2,"name":"Blog","item":"{{ home }}blog/"}{% if page.date %},{"@type":"ListItem","position":3,"name":{{ page.title | jsonify }},"item":"{{ page.url | absolute_url }}"}{% endif %}{% endif %}]}
+]}
+</script>
