@@ -526,7 +526,7 @@ function startLite() {
   });
   const text = document.querySelector('.statement-text');
   if (!text) return;
-  const light = lightWords(text);
+  const light = lightWords(text, 0.45);
   let queued = false;
   const draw = () => {
     queued = false;
@@ -539,8 +539,9 @@ function startLite() {
 }
 
 // Splits a paragraph into words; the returned function lights them from first
-// to last as k goes from 0 to 1, the newest few glowing amber.
-function lightWords(text) {
+// to last as k goes from 0 to 1, the newest few glowing amber. `dim` is how
+// visible a word is before its turn.
+function lightWords(text, dim = 0.16) {
   const words = text.textContent.trim().split(/\s+/);
   text.textContent = '';
   // Screen readers get the sentence whole; the word-by-word spans are for the eyes only.
@@ -564,7 +565,7 @@ function lightWords(text) {
       const q = Math.round(k * 20);
       if (q === shown[i]) return;
       shown[i] = q;
-      s.style.opacity = (0.16 + 0.84 * k).toFixed(2);
+      s.style.opacity = (dim + (1 - dim) * k).toFixed(2);
       s.classList.toggle('hot', k > 0 && lit - i < 2.2 && lit < spans.length + 1.5);
     });
   };

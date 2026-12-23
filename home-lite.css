@@ -24,6 +24,10 @@
 
 .lite .home .site-bar { background: rgba(10, 11, 18, .62); border-bottom-color: rgba(255, 255, 255, .09); backdrop-filter: blur(14px); -webkit-backdrop-filter: blur(14px); }
 
+/* Only the top bar blurs what's behind it: with a still sky behind the cards the
+   blur is invisible, and it is slow on phones. */
+.lite main *, .lite .home .site-foot { backdrop-filter: none; -webkit-backdrop-filter: none; }
+
 /* ---------- rhythm ---------- */
 .lite .scene { padding: clamp(36px, 7vw, 64px) 0; }
 .lite .panel { max-width: none; }
