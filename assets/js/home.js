@@ -3,8 +3,9 @@
   is complete, readable HTML.
 
   - The section rail (right edge) and the top bar's scrolled state: always.
-  - Smooth scrolling (Lenis) and reveal animations (GSAP): unless the reader
-    prefers reduced motion.
+  - Smooth scrolling (Lenis) and reveal animations (GSAP): with the 3D world.
+  - Phones and tablets get the "lite" page (home-lite.css): no 3D, no GSAP, no
+    Lenis, just light reveals that need no library.
   - The 3D world (world.js): only when the inline script in <head> marked the
     page "has-world" (WebGL2, motion allowed, no Save-Data). If it fails to
     start, the painted backdrop simply stays.
@@ -164,26 +165,28 @@ tip.className = 'world-tip';
 tip.setAttribute('aria-hidden', 'true');
 document.body.append(tip);
 let tipLabel = null, sayTimer = 0;
-window.addEventListener('pointermove', (e) => {
-  tip.style.setProperty('--x', `${e.clientX + 16}px`);
-  tip.style.setProperty('--y', `${e.clientY + 18}px`);
-}, { passive: true });
+// Beside the pointer, but never past the edge of the window.
+let tipAt = { x: 0, y: 0 };
+function placeTip(x = tipAt.x, y = tipAt.y) {
+  tipAt = { x, y };
+  const W = root.clientWidth, H = window.innerHeight, w = tip.offsetWidth, h = tip.offsetHeight;
+  tip.style.setProperty('--x', `${Math.max(12, Math.min(x + 16, W - w - 16))}px`);
+  tip.style.setProperty('--y', `${y + 18 + h > H - 12 ? Math.max(12, y - h - 12) : y + 18}px`);
+}
+window.addEventListener('pointermove', (e) => { if (wantWorld) placeTip(e.clientX, e.clientY); }, { passive: true });
 
 function showLabel(label) {
   tipLabel = label;
   root.classList.toggle('world-hover', !!label);
   if (sayTimer) return; // a line the world just said stays up a moment
   tip.classList.remove('say');
-  if (label) tip.textContent = label;
+  if (label) { tip.textContent = label; placeTip(); }
   tip.classList.toggle('on', !!label);
 }
 
 function sayLine(text, x, y) {
-  if (x != null) {
-    tip.style.setProperty('--x', `${x + 16}px`);
-    tip.style.setProperty('--y', `${y + 18}px`);
-  }
   tip.textContent = text;
+  if (x != null) placeTip(x, y); else placeTip();
   tip.classList.add('on', 'say');
   clearTimeout(sayTimer);
   // Long lines stay up long enough to read.
@@ -503,16 +506,41 @@ async function startWorld() {
   } catch (err) {
     console.warn('3D world unavailable, keeping the painted backdrop.', err);
     root.classList.remove('has-world');
+    root.classList.add('lite');
+    window.ScrollTrigger?.refresh();
   }
 }
 
-// "What I do": the card unfolds towards you, its words light up one by one as
-// you scroll, then it folds away upwards. All driven by scroll position.
-function foldStatement(ScrollTrigger) {
-  const sec = document.querySelector('.statement');
-  const card = sec?.querySelector('.statement-card');
-  const text = sec?.querySelector('.statement-text');
-  if (!card || !text) return;
+// The page without the world: sections ease in, and the statement's words light
+// up as they cross the screen.
+function startLite() {
+  root.classList.remove('motion-pending');
+  if (!('IntersectionObserver' in window)) return;
+  const io = new IntersectionObserver((es) => es.forEach((e) => {
+    if (e.isIntersecting) { e.target.classList.add('in'); io.unobserve(e.target); }
+  }), { rootMargin: '99999px 0px -8% 0px' });
+  document.querySelectorAll('.scene-journey .step .panel, #apps .sec-head, #apps .item, #websites .sec-head, #websites .item, .scene-stack .sec-head, .scene-stack .stack, .panel-how, .contact').forEach((el) => {
+    if (el.getBoundingClientRect().top < window.innerHeight) return; // already on screen: leave it be
+    el.classList.add('lv');
+    io.observe(el);
+  });
+  const text = document.querySelector('.statement-text');
+  if (!text) return;
+  const light = lightWords(text);
+  let queued = false;
+  const draw = () => {
+    queued = false;
+    const r = text.getBoundingClientRect(), vh = window.innerHeight;
+    if (r.bottom < -vh || r.top > vh * 2) return;
+    light(Math.min(1, Math.max(0, (vh * 0.86 - r.top) / (r.height + vh * 0.32))));
+  };
+  window.addEventListener('scroll', () => { if (!queued) { queued = true; requestAnimationFrame(draw); } }, { passive: true });
+  draw();
+}
+
+// Splits a paragraph into words; the returned function lights them from first
+// to last as k goes from 0 to 1, the newest few glowing amber.
+function lightWords(text) {
   const words = text.textContent.trim().split(/\s+/);
   text.textContent = '';
   // Screen readers get the sentence whole; the word-by-word spans are for the eyes only.
@@ -528,8 +556,29 @@ function foldStatement(ScrollTrigger) {
     text.append(s, i < words.length - 1 ? ' ' : '');
     return s;
   });
-  const sm = (a, b, x) => { const t = Math.min(1, Math.max(0, (x - a) / (b - a))); return t * t * (3 - 2 * t); };
   const shown = new Array(spans.length).fill(-1);
+  return (at) => {
+    const lit = at * (spans.length + 2);
+    spans.forEach((s, i) => {
+      const k = Math.min(1, Math.max(0, lit - i));
+      const q = Math.round(k * 20);
+      if (q === shown[i]) return;
+      shown[i] = q;
+      s.style.opacity = (0.16 + 0.84 * k).toFixed(2);
+      s.classList.toggle('hot', k > 0 && lit - i < 2.2 && lit < spans.length + 1.5);
+    });
+  };
+}
+
+// "What I do": the card unfolds towards you, its words light up one by one as
+// you scroll, then it folds away upwards. All driven by scroll position.
+function foldStatement(ScrollTrigger) {
+  const sec = document.querySelector('.statement');
+  const card = sec?.querySelector('.statement-card');
+  const text = sec?.querySelector('.statement-text');
+  if (!card || !text) return;
+  const light = lightWords(text);
+  const sm = (a, b, x) => { const t = Math.min(1, Math.max(0, (x - a) / (b - a))); return t * t * (3 - 2 * t); };
   const render = (p) => {
     const inK = sm(0.06, 0.3, p), outK = sm(0.76, 0.97, p);
     if (outK > 0) {
@@ -545,16 +594,7 @@ function foldStatement(ScrollTrigger) {
       card.style.setProperty('--shade', ((1 - inK) * 0.75).toFixed(3));
       card.style.setProperty('--shade-dir', '180deg');
     }
-    // Words: dim until the reading point passes them; the newest few glow amber.
-    const lit = sm(0.28, 0.72, p) * (spans.length + 2);
-    spans.forEach((s, i) => {
-      const k = Math.min(1, Math.max(0, lit - i));
-      const q = Math.round(k * 20);
-      if (q === shown[i]) return;
-      shown[i] = q;
-      s.style.opacity = (0.16 + 0.84 * k).toFixed(2);
-      s.classList.toggle('hot', k > 0 && lit - i < 2.2 && lit < spans.length + 1.5);
-    });
+    light(sm(0.28, 0.72, p));
   };
   render(0);
   ScrollTrigger.create({ trigger: sec, start: 'top bottom', end: 'bottom top', onUpdate: (st) => render(st.progress), onRefresh: (st) => render(st.progress) });
@@ -599,10 +639,10 @@ async function startMotion() {
   return true;
 }
 
-if (motionOK) {
+if (motionOK && !wantWorld) startLite();
+if (motionOK && wantWorld) {
   startMotion().then(() => {
     // Build the 3D world only once the page itself has loaded, so the words show first.
-    if (!wantWorld) return;
     if (document.readyState === 'complete') idle(startWorld);
     else window.addEventListener('load', () => idle(startWorld), { once: true });
   });

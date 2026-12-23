@@ -1,0 +1,142 @@
+/*
+  The home page without the 3D world: phones, tablets, and any computer that
+  can't or shouldn't run it. Same words as the desktop page, dressed like the
+  inner pages (pages.css): night sky, glass cards, phones held at an angle.
+
+  <html> carries "lite" by default; the inline script in index.html swaps it for
+  "has-world" on desktops. Every rule here starts with .lite, so nothing leaks
+  into the 3D page. Pictures marked .lite-only are never downloaded there.
+*/
+
+.has-world .lite-only { display: none !important; }
+
+/* ---------- sky ---------- */
+.lite .world-canvas, .lite .veil, .lite .scroll-hint, .lite .rail { display: none; }
+.lite .backdrop {
+  background:
+    radial-gradient(90% 34% at 12% -4%, rgba(224, 163, 106, .24), transparent 70%),
+    radial-gradient(90% 40% at 92% 104%, rgba(255, 157, 92, .18), transparent 70%),
+    linear-gradient(180deg, #0a0b12 0%, #15121f 46%, #2a1c2c 100%);
+}
+.lite .backdrop::before { opacity: .5; }
+.lite .backdrop::after { display: none; }
+.lite body.home { background: #0a0b12; }
+
+.lite .home .site-bar { background: rgba(10, 11, 18, .62); border-bottom-color: rgba(255, 255, 255, .09); backdrop-filter: blur(14px); -webkit-backdrop-filter: blur(14px); }
+
+/* ---------- rhythm ---------- */
+.lite .scene { padding: clamp(36px, 7vw, 64px) 0; }
+.lite .panel { max-width: none; }
+.lite .sec-head { margin-bottom: 20px; }
+.lite .sec-head h2 { font-size: clamp(1.7rem, 5.4vw, 2.6rem); }
+.lite #apps .panel, .lite #websites .panel { padding: 0; background: none; border: 0; border-radius: 0; box-shadow: none; backdrop-filter: none; -webkit-backdrop-filter: none; }
+
+/* Sections ease in as they arrive (only when motion is welcome). */
+.lite.motion .lv { opacity: 0; transform: translateY(20px); transition: opacity .7s ease, transform .8s cubic-bezier(.2, .8, .2, 1); }
+.lite.motion .lv.in { opacity: 1; transform: none; }
+
+/* ---------- hero ---------- */
+.lite .scene-hero { min-height: 0; padding: 104px 0 28px; display: block; overflow: hidden; }
+.lite .scene-hero > .wrap { display: grid; gap: 40px; align-items: center; }
+.lite .hero-copy { max-width: none; min-width: 0; }
+.lite .scene-hero h1 { font-size: clamp(2.6rem, 11.4vw, 4.4rem); line-height: 1; margin: 20px 0 0; text-shadow: none; text-wrap: balance; }
+.lite .scene-hero .actions { margin-top: 26px; gap: 10px; }
+.lite .scene-hero .actions .btn { flex: 1 1 0; justify-content: center; padding: 14px 18px; max-width: 220px; }
+.lite .doors { margin-top: 14px; gap: 10px; grid-template-columns: 1fr 1fr; }
+.lite .door { padding: 16px; align-items: flex-start; border-radius: 20px; background: rgba(24, 22, 32, .58); border-color: rgba(255, 255, 255, .09); }
+.lite .door b { font-size: 1.15rem; }
+.lite .door span:not(.arrow) { font-size: .84rem; line-height: 1.4; display: block; margin-top: 3px; }
+
+/* three real apps, fanned out */
+.lite .hero-fan { position: relative; margin: 0 -16px; height: clamp(330px, 88vw, 480px); perspective: 1200px; }
+.lite .hero-fan::before { content: ""; position: absolute; inset: 14% 8% 0; border-radius: 50%; background: radial-gradient(closest-side, rgba(224, 163, 106, .42), transparent); }
+.lite .ph1, .lite .ph2, .lite .ph3 { position: absolute; left: 50%; top: 16px; width: clamp(150px, 42vw, 224px); margin-left: calc(clamp(150px, 42vw, 224px) / -2); }
+.lite .ph1 { transform: translateX(-62%) translateY(34px) rotate(-10deg) scale(.88); }
+.lite .ph3 { transform: translateX(62%) translateY(34px) rotate(10deg) scale(.88); }
+.lite .ph2 { z-index: 2; }
+.lite .mini-phone { display: block; padding: 6px; border-radius: 28px; background: linear-gradient(160deg, #35333f, #0d0d12 60%); box-shadow: 0 30px 60px -20px rgba(0, 0, 0, .85), inset 0 0 0 1px rgba(255, 255, 255, .1); }
+.lite .mini-phone img { display: block; width: 100%; height: auto; aspect-ratio: 9 / 18; object-fit: cover; object-position: top; border-radius: 22px; background: #000; }
+/* the fan fades into the page instead of ending in a hard edge */
+.lite .hero-fan { -webkit-mask-image: linear-gradient(#000 78%, transparent); mask-image: linear-gradient(#000 78%, transparent); }
+.lite.motion .ph2 { animation: lite-float 7s ease-in-out infinite; }
+@keyframes lite-float { 50% { transform: translateY(-9px); } }
+
+/* ---------- statement ---------- */
+.lite .statement, .lite.motion .statement { height: auto; padding: clamp(56px, 12vw, 104px) 0; }
+.lite .statement-pin, .lite.motion .statement-pin { position: static; height: auto; display: block; max-width: var(--wrap); margin: 0 auto; padding: 0 16px; perspective: none; }
+.lite .statement-card { width: auto; max-width: 860px; padding: 0; background: none; border: 0; box-shadow: none; backdrop-filter: none; -webkit-backdrop-filter: none; will-change: auto; }
+.lite .statement-card::after { display: none; }
+.lite .statement-text { font-size: clamp(1.6rem, 6.6vw, 2.7rem); line-height: 1.2; margin-top: 14px; }
+
+/* ---------- idea to launch: one line down the side ---------- */
+.lite .scene-journey .wrap { position: relative; }
+.lite .scene-journey .step { position: relative; margin: 0; padding: 0 0 34px 34px; }
+.lite .scene-journey .step::before { content: ""; position: absolute; left: 6px; top: 12px; bottom: -8px; width: 2px; background: linear-gradient(rgba(224, 163, 106, .7), rgba(224, 163, 106, .18)); }
+.lite .scene-journey .step:last-child::before { display: none; }
+.lite .scene-journey .step::after { content: ""; position: absolute; left: 0; top: 5px; width: 14px; height: 14px; border-radius: 50%; background: #15121f; border: 2px solid var(--accent); box-shadow: 0 0 14px rgba(224, 163, 106, .5); }
+.lite .scene-journey .step:last-child { padding-bottom: 0; }
+.lite .scene-journey .panel { max-width: 620px; padding: 0; background: none; border: 0; box-shadow: none; backdrop-filter: none; -webkit-backdrop-filter: none; }
+.lite .scene-journey h2 { font-size: clamp(1.45rem, 5.4vw, 2rem); margin: 4px 0 6px; }
+.lite .commits { padding: 16px; border-radius: 20px; background: rgba(24, 22, 32, .58); border: 1px solid rgba(255, 255, 255, .09); }
+.lite .commits figcaption { justify-content: flex-start; gap: 6px; }
+.lite .commits-scale { flex-basis: 100%; }
+
+/* ---------- apps ---------- */
+.lite #apps .items { gap: 14px; grid-template-columns: 1fr; }
+.lite #apps .item { margin: 0; padding: 14px; border-radius: 22px; background: rgba(24, 22, 32, .58); border-color: rgba(255, 255, 255, .09); align-items: center; }
+.lite #apps .item.has-stage { position: relative; padding: 0 18px 20px; overflow: hidden; align-items: start; }
+.lite .item-stage { grid-column: 1 / -1; position: relative; display: block; height: 236px; margin: 0 -18px 18px; overflow: hidden;
+  background: radial-gradient(110% 90% at 50% 112%, color-mix(in srgb, var(--tile-accent) 46%, transparent), transparent 72%); }
+.lite .item-stage .mini-phone { position: absolute; left: 50%; top: 30px; width: 136px; margin-left: -68px; padding: 5px; border-radius: 23px; }
+.lite .item-stage .mini-phone img { border-radius: 18px; }
+.lite .item-stage .mini-phone:nth-child(1) { transform: translate(-80%, 26px) rotate(-11deg); }
+.lite .item-stage .mini-phone:nth-child(2) { z-index: 2; }
+.lite .item-stage .mini-phone:nth-child(3) { transform: translate(80%, 26px) rotate(11deg); }
+.lite .has-stage .item-body b { font-size: 1.35rem; }
+.lite .item-body span { font-size: .95rem; }
+
+/* ---------- websites ---------- */
+.lite #websites .items { gap: 14px; }
+.lite .item-site { grid-template-columns: 1fr; gap: 16px; margin: 0; padding: 12px 12px 18px; border-radius: 22px; background: rgba(24, 22, 32, .58); border-color: rgba(255, 255, 255, .09); }
+.lite .item-site .item-shot { width: 100%; border-radius: 13px; }
+.lite .item-site .item-body { padding: 0 6px; }
+.lite .item-site .item-body b { font-size: 1.35rem; }
+
+/* ---------- stack: one card, a row per layer ---------- */
+.lite .scene-stack .step, .lite .scene-stack .panel-stack { display: contents; }
+.lite .scene-stack .wrap { display: grid; gap: 0; }
+.lite .scene-stack .stack { display: block; padding: 18px; background: rgba(24, 22, 32, .58); border: 1px solid rgba(255, 255, 255, .09); border-top: 0; }
+.lite .scene-stack .step:first-child .stack { border-top: 1px solid rgba(255, 255, 255, .09); border-radius: 22px 22px 0 0; }
+.lite .scene-stack .step:last-child .stack { border-radius: 0 0 22px 22px; }
+.lite .scene-stack .layer { gap: 10px; grid-template-columns: 1fr; }
+.lite .scene-stack .layer h3 { font-size: 1.25rem; }
+
+/* ---------- how I work, contact ---------- */
+.lite .panel-how { padding: clamp(22px, 5vw, 40px); border-radius: 24px; background: rgba(24, 22, 32, .58); }
+.lite .scene-contact { padding: clamp(64px, 14vw, 120px) 0; background: radial-gradient(80% 70% at 50% 100%, rgba(255, 157, 92, .2), transparent 72%); }
+.lite .contact h2 { font-size: clamp(2.5rem, 12vw, 4.6rem); text-shadow: none; }
+
+/* ---------- tablets, and computers without the world ---------- */
+@media (min-width: 700px) {
+  .lite .statement-pin, .lite.motion .statement-pin { padding: 0 32px; }
+  .lite #apps .items { grid-template-columns: repeat(6, 1fr); gap: 18px; }
+  .lite #apps .item { grid-column: span 2; grid-template-columns: 1fr; align-content: start; align-items: start; padding: 18px; }
+  .lite #websites .items { grid-template-columns: repeat(3, 1fr); gap: 18px; }
+  .lite .item-stage { height: 220px; }
+  .lite .scene-stack .wrap { grid-template-columns: 1fr 1fr; gap: 16px; }
+  .lite .scene-stack .sec-head { grid-column: 1 / -1; margin-bottom: 8px; }
+  .lite .scene-stack .stack, .lite .scene-stack .step:first-child .stack, .lite .scene-stack .step:last-child .stack { border: 1px solid rgba(255, 255, 255, .09); border-radius: 22px; padding: 22px; }
+}
+@media (min-width: 740px) {
+  .lite .scene-hero { padding: 120px 0 48px; }
+  .lite .scene-hero > .wrap { grid-template-columns: 1.15fr .85fr; gap: 24px; }
+  .lite .scene-hero h1 { font-size: clamp(2.7rem, 6.2vw, 4.6rem); }
+  .lite .hero-fan { height: 480px; margin: 0 -32px 0 0; }
+  .lite .ph1, .lite .ph2, .lite .ph3 { width: clamp(170px, 21vw, 230px); margin-left: calc(clamp(170px, 21vw, 230px) / -2); }
+  .lite .ph1 { transform: translateX(-46%) translateY(34px) rotate(-9deg) scale(.86); }
+  .lite .ph3 { transform: translateX(46%) translateY(34px) rotate(9deg) scale(.86); }
+}
+@media (max-width: 420px) {
+  .lite .door .arrow { display: none; }
+}
+@media (prefers-reduced-motion: reduce) { .lite .ph2 { animation: none; } }

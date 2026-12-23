@@ -17,6 +17,7 @@ websites/index.html  Every website I built
 theme.css            Shared colours and basics: home, /websites/ and /apps/
 pages.css            The look of the inner pages: /websites/ and every /apps/ page
 home.css             Home page only
+home-lite.css        Home page without 3D: phones, tablets, and where 3D cannot run
 images/              og.jpg (link preview), portrait, site screenshots in images/sites/
 favicon.svg          Tab icon (images/touch-icon.png for phones)
 sitemap.xml          For search engines, listed in robots.txt

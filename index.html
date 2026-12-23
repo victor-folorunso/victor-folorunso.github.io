@@ -1,5 +1,5 @@
 <!doctype html>
-<html lang="en">
+<html lang="en" class="lite">
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
@@ -25,7 +25,9 @@
 <script>
   /* Decide before the first paint, so the layout never jumps:
      motion   - animations allowed
-     has-world - also load the 3D world (WebGL2 and no Save-Data) */
+     has-world - the 3D world: computers with a mouse and a wide window, WebGL2,
+                 no Save-Data. Phones and tablets keep "lite", the page
+                 without 3D (home-lite.css). */
   (function () {
     var d = document.documentElement;
     if (/[?&]static\b/.test(location.search)) return; /* testing: the reduced-motion page */
@@ -34,7 +36,8 @@
     setTimeout(function () { d.classList.remove('motion-pending'); }, 3000);
     var c = navigator.connection;
     if (c && (c.saveData || /(^|-)2g$/.test(c.effectiveType || ''))) return; /* save data, or a 2G connection */
-    if ('WebGL2RenderingContext' in window) d.classList.add('has-world');
+    if (!window.matchMedia || !matchMedia('(min-width: 1024px) and (hover: hover) and (pointer: fine)').matches) return;
+    if ('WebGL2RenderingContext' in window) { d.classList.add('has-world'); d.classList.remove('lite'); }
   })();
 </script>
 
@@ -46,6 +49,7 @@
 <noscript><link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:wght@600;700;800&display=swap"></noscript>
 <link rel="stylesheet" href="theme.css">
 <link rel="stylesheet" href="home.css">
+<link rel="stylesheet" href="home-lite.css">
 
 <script type="importmap">
   { "imports": { "three": "/assets/lib/three.min.js" } }
@@ -197,6 +201,12 @@
           </a>
         </nav>
       </div>
+      <!-- Phones and tablets only: three of the apps in place of the 3D world. -->
+      <div class="hero-fan lite-only" aria-hidden="true">
+        <span class="mini-phone ph1"><img src="/apps/linking/press/screen-4-clash.jpg" alt="" loading="lazy" decoding="async" width="540" height="1080"></span>
+        <span class="mini-phone ph2"><img src="/apps/contactsync/press/screen-1-home.jpg" alt="" loading="lazy" decoding="async" width="540" height="1080"></span>
+        <span class="mini-phone ph3"><img src="/apps/odd1out/press/screen-2-game.jpg" alt="" loading="lazy" decoding="async" width="540" height="1080"></span>
+      </div>
     </div>
     <p class="scroll-hint" aria-hidden="true"><span></span>Scroll</p>
   </section>
@@ -278,15 +288,18 @@
           <a class="more" href="/apps/">All apps &rarr;</a>
         </div>
         <div class="items reveal-list">
-          <a class="item" href="/apps/contactsync/?src=portfolio" style="--tile-accent:#7d9bff">
+          <a class="item has-stage" href="/apps/contactsync/?src=portfolio" style="--tile-accent:#7d9bff">
+            <span class="item-stage lite-only" aria-hidden="true"><span class="mini-phone"><img src="/apps/contactsync/press/screen-2-circle.jpg" alt="" loading="lazy" decoding="async" width="540" height="1080"></span><span class="mini-phone"><img src="/apps/contactsync/press/screen-1-home.jpg" alt="" loading="lazy" decoding="async" width="540" height="1080"></span><span class="mini-phone"><img src="/apps/contactsync/press/screen-3-say-hi.jpg" alt="" loading="lazy" decoding="async" width="540" height="1080"></span></span>
             <img class="item-icon" src="/apps/contactsync/icon.png" alt="ContactSync icon" loading="lazy" width="56" height="56">
             <span class="item-body"><b>ContactSync</b><span>Live on Google Play and the App Store. The networking app that adds real people in your niche to your phone contacts, and gives them yours.</span></span>
           </a>
-          <a class="item" href="/apps/linking/" style="--tile-accent:#e0a36a">
+          <a class="item has-stage" href="/apps/linking/" style="--tile-accent:#e0a36a">
+            <span class="item-stage lite-only" aria-hidden="true"><span class="mini-phone"><img src="/apps/linking/press/screen-2-daily-rune.jpg" alt="" loading="lazy" decoding="async" width="540" height="1080"></span><span class="mini-phone"><img src="/apps/linking/press/screen-1-home.jpg" alt="" loading="lazy" decoding="async" width="540" height="1080"></span><span class="mini-phone"><img src="/apps/linking/press/screen-4-clash.jpg" alt="" loading="lazy" decoding="async" width="540" height="1080"></span></span>
             <img class="item-icon" src="/apps/linking/icon.png" alt="LINKING icon" loading="lazy" width="56" height="56">
             <span class="item-body"><b>LINKING</b><span>Live on the App Store, in testing on Google Play. A two-player strategy board game of diagonal lines and clashes. Play the computer, or a friend over Bluetooth.</span></span>
           </a>
-          <a class="item" href="/apps/odd1out/" style="--tile-accent:#FFD23F">
+          <a class="item has-stage" href="/apps/odd1out/" style="--tile-accent:#FFD23F">
+            <span class="item-stage lite-only" aria-hidden="true"><span class="mini-phone"><img src="/apps/odd1out/press/screen-1-home.jpg" alt="" loading="lazy" decoding="async" width="540" height="1080"></span><span class="mini-phone"><img src="/apps/odd1out/press/screen-2-game.jpg" alt="" loading="lazy" decoding="async" width="540" height="1080"></span><span class="mini-phone"><img src="/apps/odd1out/press/screen-3-win.jpg" alt="" loading="lazy" decoding="async" width="540" height="1080"></span></span>
             <img class="item-icon" src="/apps/odd1out/icon.png" alt="Odd One Out icon" loading="lazy" width="56" height="56">
             <span class="item-body"><b>Odd One Out</b><span>Live on the App Store, in testing on Google Play. A picture puzzle: four pictures, three share something, tap the odd one out. No timer, no account.</span></span>
           </a>
@@ -316,15 +329,15 @@
         </div>
         <div class="items reveal-list">
           <a class="item item-site" href="https://cladior.com" target="_blank" rel="noopener">
-            <img class="item-shot" src="images/sites/small/cladior.jpg" alt="Cladior home page" loading="lazy" width="320" height="200">
+            <img class="item-shot" src="images/sites/small/cladior.jpg" srcset="images/sites/small/cladior.jpg 320w, images/sites/cladior.jpg 1200w" sizes="(max-width: 699px) 90vw, ((max-width: 1023px) or (pointer: coarse) or (prefers-reduced-motion: reduce)) 30vw, 104px" alt="Cladior home page" loading="lazy" width="320" height="200">
             <span class="item-body"><b>Cladior</b><span>Pay-per-use infrastructure: signs visitors in and charges them for the data a site serves.</span></span>
           </a>
           <a class="item item-site" href="https://vantly.xyz" target="_blank" rel="noopener">
-            <img class="item-shot" src="images/sites/small/vantly.jpg" alt="Vantly home page" loading="lazy" width="320" height="200">
+            <img class="item-shot" src="images/sites/small/vantly.jpg" srcset="images/sites/small/vantly.jpg 320w, images/sites/vantly.jpg 1200w" sizes="(max-width: 699px) 90vw, ((max-width: 1023px) or (pointer: coarse) or (prefers-reduced-motion: reduce)) 30vw, 104px" alt="Vantly home page" loading="lazy" width="320" height="200">
             <span class="item-body"><b>Vantly</b><span>Small file tools that run in your browser. No account, no watermark, no tiny export cap.</span></span>
           </a>
           <a class="item item-site" href="https://victor-folorunso.github.io/vi-studio/" target="_blank" rel="noopener">
-            <img class="item-shot" src="images/sites/small/vi-studio.jpg" alt="Vi Studio with an app's code on the left and the app running in a phone on the right" loading="lazy" width="320" height="200">
+            <img class="item-shot" src="images/sites/small/vi-studio.jpg" srcset="images/sites/small/vi-studio.jpg 320w, images/sites/vi-studio.jpg 1200w" sizes="(max-width: 699px) 90vw, ((max-width: 1023px) or (pointer: coarse) or (prefers-reduced-motion: reduce)) 30vw, 104px" alt="Vi Studio with an app's code on the left and the app running in a phone on the right" loading="lazy" width="320" height="200">
             <span class="item-body"><b>Vi Studio</b><span>A beginner-friendly language that compiles to React Native, and an IDE that runs in the browser and on a phone. Open source.</span></span>
           </a>
         </div>

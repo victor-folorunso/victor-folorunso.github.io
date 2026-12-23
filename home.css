@@ -93,9 +93,9 @@ body.home { background: #07090e; }
 
 /* ---------- labels that follow the pointer over the 3D world ---------- */
 .world-tip { position: fixed; left: 0; top: 0; z-index: 6; pointer-events: none;
-  padding: 7px 13px; border-radius: 99px; white-space: nowrap;
+  padding: 7px 14px; border-radius: 18px; width: max-content; max-width: min(300px, calc(100vw - 32px)); text-wrap: balance;
   background: rgba(10, 12, 17, .85); border: 1px solid rgba(255, 255, 255, .14); color: var(--text);
-  font: 600 .82rem/1.2 var(--body); letter-spacing: .01em;
+  font: 600 max(.82rem, 12px)/1.35 var(--body); letter-spacing: .01em;
   backdrop-filter: blur(8px); -webkit-backdrop-filter: blur(8px);
   opacity: 0; transform: translate3d(var(--x, 0), var(--y, 0), 0) scale(.92); transform-origin: 0 0;
   transition: opacity .16s ease, transform .16s ease, background .16s ease, color .16s ease; }
@@ -153,10 +153,10 @@ html.world-hover, html.world-hover body { cursor: pointer; }
   .has-world .site-bar .wrap,
   .has-world .site-foot .wrap { max-width: none; padding-left: var(--gutter); padding-right: var(--gutter); }
   .has-world .scene > .wrap { width: 100%; margin: 0; }
-  .has-world .panel { max-width: clamp(400px, 40vw, 620px); }
-  .has-world .panel-stack, .has-world .panel-how { max-width: clamp(420px, 42vw, 660px); }
-  .has-world .hero-copy { max-width: clamp(420px, 40vw, 680px); }
-  .has-world .scene-hero h1 { font-size: clamp(2.5rem, 4.2vw, 4.7rem); }
+  .has-world .panel { max-width: clamp(25rem, 40vw, 38.75rem); padding: 1.75rem; }
+  .has-world .panel-stack, .has-world .panel-how { max-width: clamp(26rem, 42vw, 41rem); }
+  .has-world .hero-copy { max-width: clamp(26rem, 40vw, 42.5rem); }
+  .has-world .scene-hero h1 { font-size: clamp(2.5rem, min(4.2vw, 8.2vh), 4.7rem); }
 }
 @media (max-width: 699px) {
   .panel { padding: 20px 16px; background: rgba(10, 12, 17, .8); backdrop-filter: blur(8px); -webkit-backdrop-filter: blur(8px); }
@@ -201,7 +201,7 @@ html.world-hover, html.world-hover body { cursor: pointer; }
 }
 
 /* Hidden until GSAP takes over (removed after 3 s even if it never does). */
-.motion-pending .reveal-load { opacity: 0; }
+.has-world.motion-pending .reveal-load { opacity: 0; }
 
 /* ---------- lists of work inside panels ---------- */
 .items { display: grid; gap: 4px; }
@@ -442,6 +442,33 @@ main, .rail, .site-bar, .site-foot { transition: opacity .8s ease; }
 .runaway-quiet { background: none; border: 0; color: rgba(239, 233, 221, .7); font: inherit; font-size: .92rem; text-decoration: underline; text-underline-offset: 3px; cursor: pointer; }
 .runaway-quiet:hover { color: #f5efe4; }
 @media (prefers-reduced-motion: reduce) { .runaway > * { transition: none; filter: none; } }
+
+/* ---------- laptops: size by the height of the window too ----------
+   Browser bars and Windows' display scaling leave many laptops only 600-750px
+   of height. Sizing by width alone made everything too big there (people had to
+   zoom out to 75%). The whole type scale now eases down with the height, and
+   the smallest labels keep a readable floor. */
+@media (min-width: 900px) {
+  html.has-world { font-size: clamp(82%, 1.95vh, 100%); }
+  .has-world body { font-size: 1.0625rem; }
+  .has-world .eyebrow, .has-world .rail a, .has-world .layer h3 small, .has-world .commits-scale { font-size: max(.78rem, 11px); }
+  .has-world .item-body span, .has-world .layer p, .has-world .door span, .has-world .also p:last-child { font-size: max(.92rem, 13px); }
+  .has-world .chips span { font-size: max(.8rem, 12px); }
+  .has-world .btn { padding: .72rem 1.2rem; }
+  .has-world .who img { width: 2.75rem; height: 2.75rem; }
+  .has-world .scene-hero { padding: 5.5rem 0 4.5rem; }
+  .has-world .doors { margin-top: 2rem; }
+  .has-world .door { padding: .95rem 1.2rem; }
+  .has-world .doors { grid-template-columns: 1fr 1fr; }
+  .has-world .items { gap: 2px; }
+  .has-world .item { grid-template-columns: 3.4rem 1fr; padding: .65rem .75rem; }
+  .has-world .item-icon { width: 3.4rem; height: 3.4rem; }
+  .has-world .item-site { grid-template-columns: 6.5rem 1fr; }
+  .has-world .item-shot { width: 6.5rem; }
+  .has-world .statement-card { padding: clamp(28px, min(5vw, 9vh), 76px); }
+  .has-world .statement-text { font-size: clamp(1.55rem, min(3.3vw, 6.2vh), 3.25rem); }
+  .has-world .contact h2 { font-size: clamp(2.4rem, min(6.5vw, 11vh), 4.4rem); }
+}
 
 /* ---------- phones: nothing may push the page wider than the screen ---------- */
 html, body { overflow-x: clip; }

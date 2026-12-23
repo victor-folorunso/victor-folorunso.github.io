@@ -917,21 +917,44 @@ export async function createWorld(canvas, {
     uniforms: { uTime: U.uTime, uColor: { value: AMBER } },
     transparent: true, depthWrite: false, blending: THREE.AdditiveBlending, side: THREE.DoubleSide,
     vertexShader: /* glsl */ `
-      varying vec2 vUv;
-      void main() { vUv = uv; gl_Position = projectionMatrix * modelViewMatrix * vec4(position, 1.0); }`,
+      varying float vY;
+      void main() { vec4 w = modelMatrix * vec4(position, 1.0); vY = w.y; gl_Position = projectionMatrix * viewMatrix * w; }`,
     fragmentShader: /* glsl */ `
-      uniform float uTime; uniform vec3 uColor; varying vec2 vUv;
+      uniform float uTime; uniform vec3 uColor; varying float vY;
       void main() {
-        float flow = fract(vUv.y * 4.0 + uTime * 0.55);
+        float flow = fract(vY * 0.38 + uTime * 0.55);
         float pulse = smoothstep(0.0, 0.08, flow) * smoothstep(0.35, 0.08, flow);
         float a = 0.18 + 0.9 * pulse;
         gl_FragColor = vec4(uColor * a, a);
         #include <colorspace_fragment>
       }`,
   });
-  const beam = new THREE.Mesh(new THREE.CylinderGeometry(0.05, 0.05, 10.6, 8, 1, true), beamMat);
-  beam.position.y = 5.6;
-  tower.add(beam);
+  // The pole the layers hang on, one length per gap: it stops at each slab and at
+  // the top of an open glass case, so it stays in view up close without ever
+  // cutting through the little scenes inside.
+  const poleGeo = new THREE.CylinderGeometry(0.035, 0.035, 1, 10);
+  const glowGeo = new THREE.CylinderGeometry(0.06, 0.06, 1, 10, 1, true);
+  const poleMat = new THREE.MeshStandardMaterial({ color: '#8d8178', metalness: 0.6, roughness: 0.35, emissive: AMBER, emissiveIntensity: 0.3 });
+  const poles = Array.from({ length: LAYERS.length + 1 }, () => {
+    const g = new THREE.Group();
+    g.add(new THREE.Mesh(poleGeo, poleMat), new THREE.Mesh(glowGeo, beamMat));
+    tower.add(g);
+    return g;
+  });
+  // caseTop(j): how far an open case reaches above slab j.
+  function layPoles(caseTop) {
+    poles.forEach((g, j) => {
+      const from = j < slabs.length ? slabs[j].group.position.y + 0.28 + caseTop(j) : 0.3;
+      const to = j === 0 ? slabs[0].group.position.y + 0.95 + caseTop(0) : slabs[j - 1].group.position.y;
+      const len = to - from;
+      g.visible = len > 0.02;
+      if (!g.visible) return;
+      g.position.y = from + len / 2;
+      g.scale.y = len;
+    });
+  }
+  layPoles(() => 0);
+  let polesMoved = false;
 
   /* ----- stop 5: the lighthouse ----- */
 
@@ -2599,7 +2622,8 @@ export async function createWorld(canvas, {
           c.inner.scale.setScalar(1e-3);
         }
       });
-      beam.visible = w < 0.15;
+      layPoles((j) => (cases[j].root.visible ? CASE_H * cases[j].shell.scale.y : 0));
+      polesMoved = true;
       if (caseLight) {
         caseLight.intensity = lightY == null ? 0 : 7 * w;
         if (lightY != null) caseLight.position.set(0, lightY + 1.7, 0.9);
@@ -2615,10 +2639,11 @@ export async function createWorld(canvas, {
         dd.position.set((hash(k * 3) - 0.5) * 0.5, top + (bottom - top) * u * u, (hash(k * 9) - 0.5) * 0.4);
         dd.scale.setScalar(0.04 * Math.sin(Math.PI * u) + 1e-3);
       });
-    } else if (!beam.visible) {
-      beam.visible = true;
+    } else if (polesMoved) {
+      polesMoved = false;
       slabs.forEach((s, j) => { s.group.position.y = s.y; cases[j].open = 0; cases[j].root.visible = false; cases[j].shell.scale.set(1, 1e-3, 1); cases[j].inner.scale.setScalar(1e-3); });
       flowDots.forEach((dd) => { dd.visible = false; });
+      layPoles(() => 0);
       if (caseLight) caseLight.intensity = 0;
     }
 
