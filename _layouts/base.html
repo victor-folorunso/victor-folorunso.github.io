@@ -10,6 +10,7 @@
 <meta name="author" content="Victor Folorunso">
 <link rel="canonical" href="{{ page.url | absolute_url }}">
 <meta name="theme-color" content="#0b1026">
+<script src="/theme.js"></script>
 <meta name="robots" content="max-image-preview:large">
 <meta property="og:type" content="{% if page.date %}article{% else %}{{ page.og_type | default: 'website' }}{% endif %}">
 <meta property="og:url" content="{{ page.url | absolute_url }}">
@@ -39,6 +40,7 @@
 <header class="site-bar">
   <div class="wrap">
     <a class="site-name" href="/">Victor<span class="full"> Folorunso</span></a>
+    <div class="bar-end">
     <nav class="site-nav" aria-label="Site">
       <a href="/apps/">Apps</a>
       <a href="/websites/">Websites</a>
@@ -46,6 +48,8 @@
       <a href="/about/"{% if page.nav == 'about' %} aria-current="page"{% endif %}>About</a>
       <a class="nav-contact" href="/#contact">Contact</a>
     </nav>
+    <button class="theme-btn" type="button" aria-label="Switch to light theme"><span aria-hidden="true"></span></button>
+    </div>
   </div>
 </header>
 <main class="wrap" id="main">

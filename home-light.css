@@ -1,0 +1,66 @@
+/*
+  The home page in the light theme: the same sea by day. The 3D world changes
+  its own light (DAY in assets/js/world.js); this is everything around it.
+  See-through surfaces already follow the colours in theme.css.
+*/
+[data-theme="light"] body.home { background: #e9eef0; }
+[data-theme="light"] .backdrop { background:
+    radial-gradient(70% 45% at 72% 60%, rgba(255, 226, 178, .9), transparent 70%),
+    linear-gradient(180deg, #a9cbe0 0%, #d8e5e8 40%, #fbe6cb 62%, #9fc0c8 63%, #6fa0b0 100%); }
+[data-theme="light"] .backdrop::before { display: none; }
+[data-theme="light"].lite .backdrop { background:
+    radial-gradient(90% 34% at 12% -4%, rgba(255, 214, 160, .55), transparent 70%),
+    radial-gradient(90% 40% at 92% 104%, rgba(255, 170, 110, .35), transparent 70%),
+    linear-gradient(180deg, #dbe8ee 0%, #fbf3e7 46%, #f8dcc1 100%); }
+[data-theme="light"].lite body.home { background: #dbe8ee; }
+[data-theme="light"] .veil { background: none; }
+
+/* words on the open sky */
+[data-theme="light"] .scene-hero h1, [data-theme="light"] .contact h2 { text-shadow: 0 1px 24px rgba(255, 250, 242, .7); }
+[data-theme="light"] .scene-hero .lede, [data-theme="light"] .contact > p:not(.eyebrow):not(.actions) { color: #46372c; text-shadow: none; }
+[data-theme="light"] .panel, [data-theme="light"] .statement-card { box-shadow: 0 30px 70px -20px rgba(70, 45, 25, .32); }
+[data-theme="light"].lite #apps .panel, [data-theme="light"].lite #websites .panel, [data-theme="light"].lite .scene-journey .panel, [data-theme="light"].lite .statement-card { box-shadow: none; }
+[data-theme="light"].has-world .panel { background: rgb(var(--shade-rgb) / .78); }
+[data-theme="light"].has-world .door, [data-theme="light"].has-world .btn-quiet { background: rgb(var(--shade-rgb) / .7); }
+
+/* a patch of morning haze behind the headline, so it wins over the islands */
+[data-theme="light"].has-world .hero-copy { position: relative; isolation: isolate; }
+[data-theme="light"].has-world .hero-copy::before { content: ""; position: absolute; inset: -90px -120px -70px -160px; z-index: -1; pointer-events: none;
+  background: radial-gradient(closest-side, rgba(255, 249, 240, .9), rgba(255, 249, 240, .72) 55%, rgba(255, 249, 240, 0)); }
+
+/* statement */
+[data-theme="light"] .statement-card { background: linear-gradient(155deg, rgba(255, 246, 232, .86), rgba(255, 252, 246, .8)); }
+[data-theme="light"].lite .statement-card { background: none; }
+[data-theme="light"] .statement-card::after { background: linear-gradient(var(--shade-dir, 180deg), rgba(80, 45, 20, 0), rgba(80, 45, 20, .6)); }
+[data-theme="light"] .statement-text { color: var(--text); }
+[data-theme="light"] .statement-text .w.hot { color: #b4570f; }
+
+/* contributions: pale sand to deep amber */
+[data-theme="light"] .commits-grid i[data-l="1"], [data-theme="light"] .commits-scale i:nth-child(2) { background: #f0cfa6; }
+[data-theme="light"] .commits-grid i[data-l="2"], [data-theme="light"] .commits-scale i:nth-child(3) { background: #e0a36a; }
+[data-theme="light"] .commits-grid i[data-l="3"], [data-theme="light"] .commits-scale i:nth-child(4) { background: #c0702a; }
+[data-theme="light"] .commits-grid i[data-l="4"], [data-theme="light"] .commits-scale i:nth-child(5) { background: #8a4208; box-shadow: none; }
+[data-theme="light"] .commits figcaption b { color: var(--text); }
+
+/* contact, over the sunrise */
+[data-theme="light"].has-world .contact::before { background: radial-gradient(closest-side, rgba(255, 248, 238, .82), rgba(255, 248, 238, .6) 55%, rgba(255, 248, 238, 0)); }
+[data-theme="light"].has-world .contact h2 { color: var(--text); text-shadow: none; }
+[data-theme="light"].has-world .contact > p:not(.eyebrow):not(.actions) { color: #46372c; text-shadow: none; }
+[data-theme="light"].has-world .contact .eyebrow { text-shadow: none; }
+
+/* the cottage gallery */
+[data-theme="light"] .gallery { color: var(--text); background: linear-gradient(160deg, rgba(255, 243, 226, .98), rgba(252, 248, 240, .98)); box-shadow: 0 40px 100px rgba(70, 45, 25, .4); }
+[data-theme="light"] .gallery::backdrop { background: rgba(120, 90, 65, .38); }
+[data-theme="light"] .gallery-strip figcaption { color: var(--dim); }
+
+/* the wish, and the runaway boat */
+[data-theme="light"] .wish p { background: rgba(255, 250, 242, .92); color: var(--text); box-shadow: 0 10px 30px rgba(70, 45, 25, .25); }
+[data-theme="light"] .wish p:nth-child(2) { color: #8a4208; }
+[data-theme="light"] .runaway-title, [data-theme="light"] .runaway-quiet:hover { color: var(--text); text-shadow: none; }
+[data-theme="light"] .runaway-dist { color: #8a4208; text-shadow: none; }
+[data-theme="light"] .runaway-line { text-shadow: none; }
+
+/* phones and tablets */
+[data-theme="light"].lite .mini-phone { box-shadow: 0 28px 46px -22px rgba(90, 50, 20, .6), inset 0 0 0 1px rgba(255, 255, 255, .1); }
+[data-theme="light"].lite .scene-journey .step::after { background: #fff6ea; box-shadow: none; }
+[data-theme="light"] .bar-status i { background: #1f9d68; }

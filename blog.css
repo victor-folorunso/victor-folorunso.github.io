@@ -16,7 +16,7 @@
 .post-card .meta { color: var(--dim); font-size: .85rem; }
 .post-card .t { font: 700 1.35rem/1.2 var(--display); letter-spacing: -.02em; text-wrap: balance; }
 .post-card .d { color: var(--dim); font-size: .97rem; }
-.post-card .go { margin-top: auto; padding-top: 6px; color: var(--accent); font-weight: 700; font-size: .92rem; }
+.post-card .go { margin-top: auto; padding-top: 6px; color: var(--ink-accent); font-weight: 700; font-size: .92rem; }
 @media (min-width: 860px) {
   .post-card.lead { grid-column: 1 / -1; display: grid; grid-template-columns: 1.35fr 1fr; align-items: stretch; }
   .post-card.lead .cover { aspect-ratio: auto; min-height: 380px; }
@@ -34,11 +34,11 @@
 .by { display: flex; align-items: center; gap: 12px; margin-top: 22px; color: var(--dim); font-size: .92rem; line-height: 1.45; }
 .by img { border-radius: 50%; }
 .by a { color: var(--text); font-weight: 600; text-decoration: none; }
-.by a:hover { color: var(--accent); }
+.by a:hover { color: var(--ink-accent); }
 .post-cover { width: 100%; border-radius: 22px; border: 1px solid var(--glass-line); box-shadow: 0 40px 80px -40px #000; }
 @media (min-width: 960px) { .post-cover, .post-body .wide { width: 920px; max-width: none; margin-left: -100px; } }
 .answer { margin: 30px 0 0; padding: 20px 24px; border-left: 3px solid var(--accent); font-size: 1.06rem; }
-.answer b:first-child { display: block; color: var(--accent); font-size: .8rem; letter-spacing: .12em; text-transform: uppercase; margin-bottom: 6px; }
+.answer b:first-child { display: block; color: var(--ink-accent); font-size: .8rem; letter-spacing: .12em; text-transform: uppercase; margin-bottom: 6px; }
 .post-body { margin-top: 34px; font-size: 1.1rem; line-height: 1.72; color: #ddd6c8; }
 .post-body > * { margin: 0 0 1.15em; }
 .post-body h2 { font-size: clamp(1.5rem, 3.4vw, 1.95rem); margin: 1.7em 0 .55em; color: var(--text); }
@@ -47,9 +47,9 @@
 .post-body a { text-underline-offset: 3px; text-decoration-thickness: 1px; }
 .post-body ul, .post-body ol { padding-left: 1.25em; }
 .post-body li { margin: .45em 0; }
-.post-body li::marker { color: var(--accent); }
+.post-body li::marker { color: var(--ink-accent); }
 .post-body blockquote { margin: 1.6em 0; padding: 2px 0 2px 22px; border-left: 3px solid var(--accent); font: 600 1.3rem/1.4 var(--display); color: var(--text); }
-.post-body code { font-size: .88em; padding: 2px 7px; border-radius: 7px; background: rgba(255, 255, 255, .08); }
+.post-body code { font-size: .88em; padding: 2px 7px; border-radius: 7px; background: rgb(var(--hair-rgb) / .08); }
 .post-body pre { padding: 18px 20px; border-radius: 16px; background: #0b0c12; border: 1px solid var(--glass-line); overflow-x: auto; line-height: 1.55; }
 .post-body pre code { padding: 0; background: none; }
 .post-body hr { border: 0; height: 1px; background: var(--glass-line); margin: 2.4em 0; }
@@ -72,7 +72,7 @@
 .faq details { border-radius: 16px; margin-top: 10px; }
 .faq summary { cursor: pointer; list-style: none; display: flex; align-items: center; justify-content: space-between; gap: 16px; padding: 16px 20px; }
 .faq summary::-webkit-details-marker { display: none; }
-.faq summary::after { content: "+"; color: var(--accent); font: 600 1.5rem/1 var(--display); }
+.faq summary::after { content: "+"; color: var(--ink-accent); font: 600 1.5rem/1 var(--display); }
 .faq details[open] summary::after { content: "\2212"; }
 .faq summary h3 { font-size: 1.08rem; letter-spacing: -.01em; line-height: 1.3; }
 .faq details > div { padding: 0 20px 18px; color: #d9d2c4; }
@@ -96,19 +96,19 @@
 /* ---------- about ---------- */
 .me { display: grid; gap: 34px; align-items: center; padding: clamp(40px, 7vw, 84px) 0 10px; }
 .me h1 { font-size: clamp(2.8rem, 8vw, 5.2rem); line-height: .96; margin: 10px 0 20px; }
-.me h1 em { font-style: normal; color: var(--accent); }
+.me h1 em { font-style: normal; color: var(--ink-accent); }
 .me .lead { font: 600 clamp(1.15rem, 2.1vw, 1.45rem)/1.4 var(--display); letter-spacing: -.01em; }
 .me .lead + p { color: var(--dim); margin-top: 14px; max-width: 56ch; }
 .me .btns { margin-top: 26px; }
 .me-photo { position: relative; justify-self: center; width: min(360px, 82vw); perspective: 1200px; }
 .me-photo::before { content: ""; position: absolute; inset: 4% -10% -8%; border-radius: 50%; background: radial-gradient(closest-side, rgba(224, 163, 106, .4), transparent); }
-.me-photo img { position: relative; width: 100%; aspect-ratio: 4 / 5; object-fit: cover; object-position: 50% 70%; border-radius: 28px; border: 1px solid rgba(255, 255, 255, .14); box-shadow: 0 50px 90px -40px #000; transform: rotateY(-9deg) rotateX(3deg) rotate(1.5deg); transition: transform .8s cubic-bezier(.2, .8, .2, 1); }
+.me-photo img { position: relative; width: 100%; aspect-ratio: 4 / 5; object-fit: cover; object-position: 50% 70%; border-radius: 28px; border: 1px solid rgb(var(--hair-rgb) / .14); box-shadow: 0 50px 90px -40px #000; transform: rotateY(-9deg) rotateX(3deg) rotate(1.5deg); transition: transform .8s cubic-bezier(.2, .8, .2, 1); }
 .me-photo:hover img { transform: none; }
 @media (min-width: 860px) { .me { grid-template-columns: 1.25fr .75fr; gap: 60px; } }
 
 .facts { display: grid; grid-template-columns: repeat(auto-fit, minmax(170px, 1fr)); margin: 44px 0 0; padding: 8px; }
 .facts div { padding: 16px 18px; }
-.facts dt { color: var(--accent); font-size: .76rem; font-weight: 700; letter-spacing: .12em; text-transform: uppercase; }
+.facts dt { color: var(--ink-accent); font-size: .76rem; font-weight: 700; letter-spacing: .12em; text-transform: uppercase; }
 .facts dd { margin: 5px 0 0; font-weight: 600; line-height: 1.4; overflow-wrap: anywhere; }
 
 .two { display: grid; gap: 24px; margin-top: clamp(48px, 8vw, 88px); }
@@ -140,10 +140,20 @@
 }
 @media (prefers-reduced-motion: reduce) { .post-card, .post-card .cover img, .me-photo img, .made a { transition: none; } }
 
-.pg-head .eyebrow { color: var(--accent); font-size: .85rem; }
+.pg-head .eyebrow { color: var(--ink-accent); font-size: .85rem; }
 
 /* Hold the space before a picture or video loads, so the text never jumps.
    "auto" hands over to the real shape once it is known. */
 .post-cover, .post-body video { aspect-ratio: auto 16 / 9; }
 .post-body img { aspect-ratio: auto 4 / 3; }
 .shots.phones img, .clip.tall video { aspect-ratio: auto 9 / 19; }
+
+/* ---------- light theme ---------- */
+[data-theme="light"] .post-body, [data-theme="light"] .faq details > div, [data-theme="light"] .two p { color: #46372c; }
+[data-theme="light"] .post-body pre { background: #2b1e17; color: #f7eede; }
+[data-theme="light"] .post-body code { background: rgba(92, 58, 30, .1); }
+[data-theme="light"] .post-body pre code { background: none; }
+[data-theme="light"] .post-cover { box-shadow: 0 40px 70px -44px rgba(90, 50, 20, .7); }
+[data-theme="light"] .me-photo img { box-shadow: 0 46px 80px -44px rgba(90, 50, 20, .8); }
+[data-theme="light"] .shots.phones img, [data-theme="light"] .clip video { box-shadow: 0 30px 50px -28px rgba(90, 50, 20, .7); }
+[data-theme="light"] .when li::before { box-shadow: none; }

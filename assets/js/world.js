@@ -109,6 +109,40 @@ const PRESETS = {
   },
 };
 
+// The same stops by day, for the light theme: morning, noon, golden hour, sunrise.
+const DAY = {
+  dusk: {
+    top: '#3d97d6', hor: '#ffd49a', fog: '#efd6b4', deep: '#1f7f98',
+    sun: [0.42, 0.12, -1], sunCol: '#ffd9a0', sunAmt: 0.6,
+    hemiSky: '#fff1dc', hemiGround: '#8a8a86', hemiInt: 2.2,
+    dirCol: '#ffe2b8', dirInt: 3.0, env: 0.8, fogD: 0.011,
+  },
+  twilight: {
+    top: '#1f86d2', hor: '#bfe3f2', fog: '#b5dbea', deep: '#16809e',
+    sun: [0.6, 0.45, -1], sunCol: '#fff0cf', sunAmt: 0.4,
+    hemiSky: '#f3f8ff', hemiGround: '#87918f', hemiInt: 2.3,
+    dirCol: '#fff3dc', dirInt: 3.0, env: 0.8, fogD: 0.011,
+  },
+  evening: {
+    top: '#1c7fce', hor: '#cfe9f0', fog: '#bfdfe9', deep: '#147a9a',
+    sun: [-0.7, 0.4, -1], sunCol: '#fff0cf', sunAmt: 0.4,
+    hemiSky: '#f3f8ff', hemiGround: '#87918f', hemiInt: 2.2,
+    dirCol: '#fff3dc', dirInt: 2.8, env: 0.75, fogD: 0.012,
+  },
+  night: {
+    top: '#3f86c6', hor: '#ffbf85', fog: '#eec39c', deep: '#1f6f8c',
+    sun: [0.35, 0.16, -1], sunCol: '#ffd09a', sunAmt: 0.55,
+    hemiSky: '#ffe9d2', hemiGround: '#857c78', hemiInt: 2.0,
+    dirCol: '#ffd8a8', dirInt: 2.7, env: 0.7, fogD: 0.011,
+  },
+  dawn: {
+    top: '#5aa6da', hor: '#ffc98c', fog: '#f8cfa0', deep: '#2f8296',
+    sun: [0, 0.06, -1], sunCol: '#ffe0b0', sunAmt: 0.8,
+    hemiSky: '#ffeedd', hemiGround: '#8d827c', hemiInt: 2.2,
+    dirCol: '#ffdcae', dirInt: 3.0, env: 0.8, fogD: 0.009,
+  },
+};
+
 /* ---------- camera stops ---------- */
 
 // side: how much of the room to the right of the text panel the scene moves
@@ -273,16 +307,18 @@ export async function createWorld(canvas, {
 
   /* ----- presets as live colour objects ----- */
 
-  const presets = {};
-  for (const [k, p] of Object.entries(PRESETS)) {
-    presets[k] = {
+  const live = (set) => Object.fromEntries(Object.entries(set).map(([k, p]) => [k, {
       ...p,
       top: new THREE.Color(p.top), hor: new THREE.Color(p.hor), fog: new THREE.Color(p.fog),
       deep: new THREE.Color(p.deep), sunCol: new THREE.Color(p.sunCol),
       hemiSky: new THREE.Color(p.hemiSky), hemiGround: new THREE.Color(p.hemiGround),
       dirCol: new THREE.Color(p.dirCol), sun: new THREE.Vector3(...p.sun).normalize(),
-    };
-  }
+  }]));
+  const presets = live(PRESETS), byDay = live(DAY);
+  // How much of the day has come: 0 the dark theme, 1 the light one.
+  const isLight = () => document.documentElement.dataset.theme === 'light';
+  let day = isLight() ? 1 : 0;
+  const tmpDay = new THREE.Color(), tmpSun = new THREE.Vector3();
   const cur = {
     top: new THREE.Color(), hor: new THREE.Color(), fog: new THREE.Color(), deep: new THREE.Color(),
     sunCol: new THREE.Color(), hemiSky: new THREE.Color(), hemiGround: new THREE.Color(),
@@ -296,7 +332,16 @@ export async function createWorld(canvas, {
     for (const k of NUMS) cur[k] = lerp(a[k], b[k], t);
     cur.sun.lerpVectors(a.sun, b.sun, t).normalize();
   }
-  mixPreset(presets.dusk, presets.dusk, 0);
+  function mixSky(ka, kb, t) {
+    mixPreset(presets[ka], presets[kb], t);
+    if (day <= 0) return;
+    const a = byDay[ka], b = byDay[kb], q = day * day * (3 - 2 * day);
+    for (const k of COLORS) cur[k].lerp(tmpDay.lerpColors(a[k], b[k], t), q);
+    // The stars fade in the sky itself (uStars), so the comet still flies by day.
+    for (const k of NUMS) if (k !== 'stars') cur[k] = lerp(cur[k], lerp(a[k], b[k], t), q);
+    cur.sun.lerp(tmpSun.lerpVectors(a.sun, b.sun, t).normalize(), q).normalize();
+  }
+  mixSky('dusk', 'dusk', 0);
 
   const U = {
     uTime: { value: 0 },
@@ -2024,7 +2069,7 @@ export async function createWorld(canvas, {
   scene.add(boat);
   const escape = { on: false, k: 0, dist: 0, speed: 0, yaw: BOAT_REST };
   const WATER_STEP = 420 / seg;
-  const MIST = new THREE.Color('#5a5566');
+  const MIST = new THREE.Color('#5a5566'), MIST_DAY = new THREE.Color('#e9e6e0');
   const UP = new THREE.Vector3(0, 1, 0), chaseUp = new THREE.Vector3(0, 3.4, 0), tmpC = new THREE.Color();
   const chase = { pos: new THREE.Vector3(), tgt: new THREE.Vector3() };
   // Wind: pale streaks and spray blowing sideways past the boat, only out at sea.
@@ -2337,9 +2382,12 @@ export async function createWorld(canvas, {
     tgtCurve.getPoint(p / n, want.tgt);
 
     const i = Math.min(Math.floor(p), n - 1), f = p - i;
-    mixPreset(presets[KEYS[i].sky], presets[KEYS[i + 1].sky], f);
+    const wantDay = isLight() ? 1 : 0;
+    if (day !== wantDay) day = wantDay ? Math.min(1, day + dt / 1.6) : Math.max(0, day - dt / 1.6);
+    mixSky(KEYS[i].sky, KEYS[i + 1].sky, f);
     U.uSunAmt.value = cur.sunAmt;
-    U.uStars.value = cur.stars;
+    U.uStars.value = cur.stars * (1 - day);
+    renderer.toneMappingExposure = lerp(0.92, 1.3, day);
     U.uFogDensity.value = cur.fogD;
     scene.fog.color.copy(cur.fog);
     scene.fog.density = cur.fogD;
@@ -2367,7 +2415,7 @@ export async function createWorld(canvas, {
       want.tgt.lerp(chase.tgt, escape.k);
       const fd = lerp(cur.fogD, 0.05, escape.k);
       U.uFogDensity.value = fd; scene.fog.density = fd;
-      tmpC.copy(cur.fog).lerp(MIST, escape.k * 0.6);
+      tmpC.copy(cur.fog).lerp(tmpDay.lerpColors(MIST, MIST_DAY, day), escape.k * 0.6);
       U.uFogColor.value.copy(tmpC); scene.fog.color.copy(tmpC);
       // The sea follows along, on its own grid so the waves don't jump.
       const cx = camPos.x + BOAT_HEADING.x * 120, cz = camPos.z + BOAT_HEADING.z * 120;
