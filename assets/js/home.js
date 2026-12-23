@@ -526,7 +526,7 @@ function startLite() {
   });
   const text = document.querySelector('.statement-text');
   if (!text) return;
-  const light = lightWords(text, 0.45);
+  const light = lightWords(text, 0.55);
   let queued = false;
   const draw = () => {
     queued = false;

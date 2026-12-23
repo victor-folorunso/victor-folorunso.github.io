@@ -44,7 +44,7 @@
   color-scheme: light;
 }
 @supports (color: oklch(from red l c h)) {
-  [data-theme="light"] { --ink-accent: oklch(from var(--accent) .5 calc(c * 1.3) calc(h - 14)); }
+  [data-theme="light"] { --ink-accent: oklch(from var(--accent) .47 calc(c * 1.3) calc(h - 14)); }
 }
 
 * { box-sizing: border-box; }

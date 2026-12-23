@@ -439,6 +439,7 @@ main, .rail, .site-bar, .site-foot { transition: opacity .8s ease; }
 .runaway-line { min-height: 1.6em; margin: 14px 0 0; color: rgb(var(--text-rgb) / .85); font-style: italic; text-shadow: 0 1px 12px rgba(0, 0, 0, .7); }
 .runaway-line:not(.in) { opacity: 0; }
 .runaway-actions { margin-top: 20px; display: flex; flex-direction: column; align-items: center; gap: 10px; }
+.runaway-actions .btn { border: 0; font-family: inherit; }
 .runaway-quiet { background: none; border: 0; color: rgb(var(--text-rgb) / .7); font: inherit; font-size: .92rem; text-decoration: underline; text-underline-offset: 3px; cursor: pointer; }
 .runaway-quiet:hover { color: #f5efe4; }
 @media (prefers-reduced-motion: reduce) { .runaway > * { transition: none; filter: none; } }
