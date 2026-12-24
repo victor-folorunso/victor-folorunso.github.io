@@ -190,6 +190,7 @@ const APPS = [
   { id: 'bitnook', name: 'Bitnook', accent: '#ffa94d', label: 'Concept' },
   { id: 'handharbor', name: 'Handharbor', accent: '#f2b544', label: 'Concept' },
   { id: 'cod', name: 'COD', accent: '#3dbe8b', label: 'Concept' },
+  { id: 'waterfalls', name: 'Water Falls', accent: '#5fc4b8', label: 'Prototype' },
 ];
 
 const SITES = [
@@ -845,7 +846,7 @@ export async function createWorld(canvas, {
     screen.position.z = 0.052;
     phone.add(screen);
 
-    const R = 5.5, a = (i - 2.5) * 0.13;
+    const R = 5.5, a = (i - (APPS.length - 1) / 2) * 0.118;
     phone.position.set(Math.sin(a) * R, (i % 2 ? -0.14 : 0.14), R - Math.cos(a) * R);
     phone.rotation.y = -a;
     phone.userData = { baseY: phone.position.y, baseRotY: -a, phase: i * 0.9 };
