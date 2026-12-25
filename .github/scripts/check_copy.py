@@ -21,7 +21,7 @@ TEXT = (".html", ".md", ".txt", ".js", ".css", ".json", ".xml", ".svg", ".yml", 
 # robots.txt lists crawlers by name so they can find the site. The rest are
 # notes for editors, which are never published.
 SKIP_FILES = {"robots.txt", "_config.yml", "AGENTS.md", "CLAUDE.md", "HANDOFF.md", "README.md"}
-SKIP_DIRS = {".git", ".github", ".githooks", "node_modules", "vendor"}
+SKIP_DIRS = {".git", ".github", ".githooks", "node_modules", "vendor", "_site"}
 
 
 def check(root):

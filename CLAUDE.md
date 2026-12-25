@@ -58,3 +58,10 @@ how it was fixed. It never names or credits an AI coding tool or assistant.
   on the source and on the built pages. Don't skip it with `--no-verify`, and
   don't loosen its word list to get something through: rewrite the copy.
 - The same goes for the `apps` repo, where `build.py` does the check.
+
+## Nine apps on the home page
+
+The home page shows nine apps, in its list and as 3D phones, and stays at
+nine (Victor, 25 December 2026). A new app goes on the all apps page (`/apps/`)
+only, or takes the place of one of the nine if Victor picks which. The list in
+`index.html` and `APPS` in `assets/js/world.js` must match.
