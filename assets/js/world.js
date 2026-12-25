@@ -849,7 +849,7 @@ export async function createWorld(canvas, {
     phone.add(screen);
 
     const R = 5.5, a = (i - (APPS.length - 1) / 2) * 0.0885;
-    phone.position.set(Math.sin(a) * R, (i % 2 ? -0.14 : 0.14), R - Math.cos(a) * R);
+    phone.position.set(Math.sin(a) * R, (i % 2 ? -0.62 : 0.62), R - Math.cos(a) * R + (i % 2 ? 0.12 : 0));
     phone.rotation.y = -a;
     phone.userData = { baseY: phone.position.y, baseRotY: -a, phase: i * 0.9 };
     appsGroup.add(phone);
