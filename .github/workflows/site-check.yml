@@ -3,7 +3,7 @@
 name: Site check
 on:
   push:
-    branches: [redesign-3d]
+    branches: [redesign-3d, main]
 permissions:
   contents: read
 jobs:
@@ -13,5 +13,7 @@ jobs:
       - uses: actions/checkout@v4
       - uses: actions/jekyll-build-pages@v1
         with: { source: ./, destination: ./_site }
+      - name: Copy check, on the source and on the finished pages
+        run: python3 .github/scripts/check_copy.py && python3 .github/scripts/check_copy.py ./_site
       - uses: actions/upload-artifact@v4
         with: { name: site, path: _site, retention-days: 3 }

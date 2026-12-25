@@ -1,0 +1,13 @@
+#!/bin/sh
+# Checks the commits being pushed, not the working folder, so an unsaved fix
+# can't hide a problem. Turned on once per clone: git config core.hooksPath .githooks
+PY=$(command -v python || command -v python3) || { echo "Copy check needs Python"; exit 1; }
+while read -r _ sha _ _; do
+  case "$sha" in *[!0]*) ;; *) continue ;; esac
+  tmp=$(mktemp -d) || exit 1
+  git archive "$sha" -- ':!*.jpg' ':!*.png' ':!*.mp4' ':!*.webp' ':!*.glb' | tar -x -C "$tmp" && "$PY" .github/scripts/check_copy.py "$tmp"
+  ok=$?
+  rm -rf "$tmp"
+  [ $ok -eq 0 ] || { echo "Push stopped."; exit 1; }
+done
+exit 0

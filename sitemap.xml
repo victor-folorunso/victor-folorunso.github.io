@@ -6,7 +6,7 @@ layout: null
   <url><loc>https://victor-folorunso.github.io/</loc><lastmod>2026-12-25</lastmod></url>
   <url><loc>https://victor-folorunso.github.io/websites/</loc><lastmod>2026-12-23</lastmod></url>
   <url><loc>https://victor-folorunso.github.io/apps/</loc><lastmod>2026-12-24</lastmod></url>
-  <url><loc>https://victor-folorunso.github.io/about/</loc><lastmod>2026-12-23</lastmod></url>
+  <url><loc>https://victor-folorunso.github.io/about/</loc><lastmod>2026-12-25</lastmod></url>
   <url><loc>https://victor-folorunso.github.io/blog/</loc><lastmod>{{ site.posts.first.date | date: "%Y-%m-%d" }}</lastmod></url>
 {%- for p in site.posts %}
   <url><loc>{{ p.url | absolute_url }}</loc><lastmod>{{ p.updated | default: p.date | date: "%Y-%m-%d" }}</lastmod></url>

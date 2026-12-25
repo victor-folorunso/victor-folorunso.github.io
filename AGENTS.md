@@ -41,3 +41,20 @@ Do not create files or folders with these names here:
   way and keeps the result for download.
 - Posts are in Victor's name: only true things, and he reads them before they go live.
 - `about/index.html` holds the bio. Its questions feed the page and the structured data.
+
+## Write about the work, not the tools
+
+Site copy (pages, posts, tags, titles, file names, captions, structured data)
+is about what Victor made: the idea, the design, the decisions, what broke and
+how it was fixed. It never names or credits an AI coding tool or assistant.
+
+- Say "I built", "I designed", "I changed". Don't claim something false either,
+  such as writing every line by hand.
+- Pictures that are AI-generated still say so (Lineup's faces), so nobody
+  takes them for real people. Computer opponents in games are "the computer".
+- `robots.txt` keeps its list of crawlers.
+- `.github/scripts/check_copy.py` enforces this: before every push (run
+  `git config core.hooksPath .githooks` once per clone) and in "Site check",
+  on the source and on the built pages. Don't skip it with `--no-verify`, and
+  don't loosen its word list to get something through: rewrite the copy.
+- The same goes for the `apps` repo, where `build.py` does the check.
