@@ -96,6 +96,10 @@
 .lite .item-stage .mini-phone:nth-child(1) { transform: translate(-80%, 26px) rotate(-11deg); }
 .lite .item-stage .mini-phone:nth-child(2) { z-index: 2; }
 .lite .item-stage .mini-phone:nth-child(3) { transform: translate(80%, 26px) rotate(11deg); }
+.lite .item-stage .mini-phone.wide { top: 34px; width: 268px; margin-left: -134px; }
+.lite .item-stage .mini-phone.wide img { aspect-ratio: 1200 / 555; }
+.lite .item-stage .mini-phone.wide:nth-child(1) { transform: translate(-6%, -14px) rotate(-5deg); }
+.lite .item-stage .mini-phone.wide:nth-child(2) { transform: translate(6%, 62px) rotate(4deg); }
 .lite .has-stage .item-body b { font-size: 1.35rem; }
 .lite .item-body span { font-size: .95rem; }
 
