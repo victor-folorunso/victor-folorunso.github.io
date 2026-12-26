@@ -26,7 +26,7 @@ Four pictures. Three share something, one doesn't. Say your answer out loud befo
 {% include puzzle.html n="6" src="/blog/media/odd-sun.jpg" alt="Sun, light bulb, fire and mirror" hint="One of them is only pretending." answer="The mirror. It reflects light. The others make it." %}
 {% include puzzle.html n="7" src="/blog/media/odd-bat.jpg" alt="Penguin, whale, bat and dog" hint="The one that flies is the trap." answer="The penguin. It's a bird. The others are mammals, even the bat." %}
 {% include puzzle.html n="8" src="/blog/media/odd-tomato.jpg" alt="Pepper, tomato, carrot and cucumber" hint="Ask your biology teacher." answer="The carrot. It's a root. The other three are fruits." %}
-{% include puzzle.html n="9" src="/blog/media/odd-shark.jpg" alt="Tropical fish, shark, whale and blowfish" hint="Not the biggest, not the spikiest. Well." answer="The whale. It's a mammal. The others are fish." %}
+{% include puzzle.html n="9" src="/blog/media/odd-shark.jpg" alt="Tropical fish, shark, whale and blowfish" hint="The biggest one? The spiky one?" answer="The whale. It's a mammal. The others are fish." %}
 {% include puzzle.html n="10" src="/blog/media/odd-duck.jpg" alt="Parrot, duck, penguin and swan" hint="Please don't say penguin." answer="The parrot. The other three swim." %}
 </div>
 
