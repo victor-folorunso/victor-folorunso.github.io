@@ -67,7 +67,7 @@ There are two ways to fix that:
 - **Ask.** Message the people who really know you, one at a time, and give them a reason: "I'm posting my new designs on status, save my number so you see them."
 - **Add people in pairs from now on.** When you save someone, get them to save you while you're still talking.
 
-I made [ContactSync](/apps/contactsync/?src=blog-cant-see-status) around that second one. You choose the kind of people you want to meet, and when you both fit, the app saves you in each other's phones. It's never one-sided. It won't fix the old contacts who never saved you, though. You still have to ask them.
+I made [ContactSync](/apps/contactsync/?src=blog-cant-see-status) around that second one. You choose the kind of people you want to meet, and when you both fit, the app saves you in each other's phones. It's never one-sided. The first month is free, then it's a subscription. It won't fix the old contacts who never saved you, though. You still have to ask them.
 
 {% include gallery.html phones="yes" images="/apps/contactsync/press/screen-1-home.jpg | Recently synced people on ContactSync's home screen ; /apps/contactsync/press/screen-5-notifications.jpg | Notification settings for new connections and say-hi reminders" caption="Everyone here has your number too" %}
 

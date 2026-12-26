@@ -12,7 +12,7 @@ faq:
   - q: Is contact gain safe?
     a: Your number goes to people you don't know, so expect some unwanted messages. Only join if you're fine with that, never pay with card details in a group, and never share a WhatsApp code with anyone.
   - q: Is there a contact gain app without VCF files?
-    a: Yes. I made one called ContactSync. You choose the kind of people you want, and you're added to each other's contacts only when you both fit. It's on Android and iPhone, for people 18 and over.
+    a: Yes. I made one called ContactSync. You choose the kind of people you want, and you're added to each other's contacts only when you both fit. It's on Android and iPhone, for people 18 and over. The first month is free, then it's a subscription.
 ---
 
 If you use WhatsApp in Nigeria, you've seen it. "Drop your number for contact gain." "Send your name and state, VCF drops by 8pm."
@@ -66,6 +66,7 @@ I wanted the good part, people saving each other, without the file. So I built [
 | Do they save you? | You hope so | Yes, it's always both ways |
 | Leaving | Delete them by hand | Leave the circle and the contacts it added are removed |
 | Your own contacts | Mixed in with the new ones | Never changed |
+| Cost | Often free | First month free, then a subscription |
 | Who can get your number | Anyone with the file | Members who fit you, when you fit them |
 
 You make a "circle": tags, a place, an age range, and whether they're buying, selling or networking. Before you save it, the app shows how many people it matches.

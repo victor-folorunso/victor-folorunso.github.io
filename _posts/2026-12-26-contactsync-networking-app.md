@@ -13,6 +13,8 @@ faq:
     a: No. It only removes contacts it added itself, and only if you haven't edited them.
   - q: Can someone get my number without me getting theirs?
     a: Not through a sync. It always goes both ways, and only when you each fit what the other chose.
+  - q: Is ContactSync free?
+    a: The first month is free. After that it's a monthly or yearly subscription, and the store shows the price in your currency before you pay.
   - q: Who can use ContactSync?
     a: Anyone 18 or over, on Android or iPhone.
 ---
@@ -29,7 +31,7 @@ In Nigeria, the people you really do business with are in your phone, on WhatsAp
 
 **2. You make a circle.** A circle is who you want to meet. Designers in Lagos. Buyers in Oyo. Anyone in Abuja who shares your tags. You see how many people match before you save it.
 
-**3. You both fit, you both sync.** When someone fits your circle and you fit theirs, each of you is saved in the other's phone contacts. Real contacts, in your normal phone book.
+**3. You both fit, you both sync.** When someone fits your circle and you fit theirs, each of you is saved in the other's phone contacts. Real contacts, in your normal phone book. On Android this can happen while the app is closed. On iPhone it happens when you open the app, and in the background when iOS allows it.
 
 **4. You say hi.** One tap opens WhatsApp with a hello already typed. You can write your own hellos, so you don't sound like everyone else.
 
@@ -61,6 +63,12 @@ The [privacy policy](/apps/contactsync/privacy/) has the full list, in plain wor
 - **Snap block.** Got a screenshot of a number that's disturbing you? The app reads the number from it, on your phone, and blocks it from ever syncing with you.
 - **Pause** when you want a quiet week.
 - **Export** your contacts to a .vcf file.
+
+## What it costs
+
+Your first month is free. After that it's a subscription, monthly or yearly, from about ₦700 a month in Nigeria as I write this. The store shows your local price.
+
+On Android you don't need a card for the free month. On iPhone it's Apple's free trial, so you pick a plan first, and it renews unless you cancel.
 
 ## Who it isn't for
 

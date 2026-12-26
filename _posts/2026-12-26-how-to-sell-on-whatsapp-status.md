@@ -78,7 +78,7 @@ Start with those who already bought: ask them to save your number, and save thei
 
 Then look for new ones, but choose them. Five hundred random contacts who don't need shoes won't buy shoes.
 
-That's how I think about [ContactSync](/apps/contactsync/?src=blog-sell-status), the app I made for this. You tell it you're selling, and make a circle for buyers, maybe in your state, maybe with a tag that fits what you sell. When a buyer's own circle fits you too, you're saved in each other's phones, and they can see your status like any other contact.
+That's how I think about [ContactSync](/apps/contactsync/?src=blog-sell-status), the app I made for this. You tell it you're selling, and make a circle for buyers, maybe in your state, maybe with a tag that fits what you sell. When a buyer's own circle fits you too, you're saved in each other's phones, and they can see your status like any other contact. Your first month is free, then it's a subscription.
 
 It also has a shop. You list products or services with photos, and people you sync with can browse or search them, then message you on WhatsApp. There's no checkout in the app. You agree on payment and delivery yourselves, so the "money first, or pay on delivery" talk is still yours to have.
 

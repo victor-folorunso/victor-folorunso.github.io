@@ -52,7 +52,7 @@ These people are the easiest, and most of us never ask them.
 
 There's a limit to how many people you already know. The usual next step is "contact gain": groups and channels where strangers save each other. It can raise your number. It also fills your phone with people who have nothing to do with you. I compared the options in [what contact gain is](/blog/what-is-contact-gain/).
 
-This is the part I built an app for. [ContactSync](/apps/contactsync/?src=blog-status-views) lets you pick who you want to meet: people with your tags, buyers or sellers, a state, an age range. When someone fits what you picked and you fit what they picked, you're both saved in each other's phones. Both halves, done.
+This is the part I built an app for. [ContactSync](/apps/contactsync/?src=blog-status-views) lets you pick who you want to meet: people with your tags, buyers or sellers, a state, an age range. When someone fits what you picked and you fit what they picked, you're both saved in each other's phones. Both halves, done. The first month is free, then it's a subscription.
 
 {% include gallery.html phones="yes" images="/apps/contactsync/press/screen-2-circle.jpg | Choosing who to sync with by tags, gender, age, place and what they are here to do ; /apps/contactsync/press/screen-1-home.jpg | ContactSync's home screen with 34 people synced" caption="Choose who you want, then they show up in your contacts" %}
 
