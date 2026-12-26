@@ -2,6 +2,7 @@
 title: How I built Lineup in 26 days
 description: Lineup went from an empty folder to both app stores in 26 days. What I threw out, what broke, and why the faces nearly beat me.
 date: 2026-12-25 12:00:00 +0100
+updated: 2026-12-26
 cover: /blog/media/lineup-cover.jpg
 cover_alt: Three screens from Lineup, the robber's face, the police lineup and the newspaper verdict
 tags: [Lineup, Games]
@@ -12,7 +13,7 @@ faq:
   - q: Are the people in Lineup real?
     a: No. Every face in the game is an AI-generated picture. None of them is a photo of a real person.
   - q: Can I play Lineup now?
-    a: On Android you can join the test on the Lineup page. The iPhone version is waiting for Apple's review.
+    a: Yes. It's free on the App Store for iPhone. On Android you can join the test on the Lineup page.
 ---
 
 In Lineup you witness a robbery, and you see the robber's face once. Later the police show you a lineup. He may not be in it. Pick the wrong person and an innocent man goes to jail.
@@ -70,10 +71,12 @@ The release version had already scared me once. It crashed the moment it opened,
 
 Then on 24 December Expo's free iPhone builds ran out, and [I don't have a Mac](/blog/publish-iphone-app-without-a-mac/). So the iPhone version was built on one of GitHub's Macs. When GitHub had no Mac free for the store screenshots, I took them on my own phone.
 
-By that night Google had approved the Android test and the iPhone version was with Apple.
+By that night Google had approved the Android test and the iPhone version was with Apple. Apple said yes too.
 
 ## Try it
 
-Lineup is in testing on Android, and [you can join here](/apps/lineup/). Google wants 12 testers for 14 days in a row before it can go public, so you'd really be helping. The first chapter is 12 cases, and it's free.
+Lineup is free [on the App Store](https://apps.apple.com/app/id6843669829).
+
+On Android it's in testing, and [you can join here](/apps/lineup/). Google wants 12 testers for 14 days in a row before it can go public, so you'd really be helping. The first chapter is 12 cases, and it's free.
 
 Then tell me how many innocent people you jailed.

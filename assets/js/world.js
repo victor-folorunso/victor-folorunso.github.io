@@ -187,7 +187,7 @@ const APPS = [
   { id: 'contactsync', name: 'ContactSync', accent: '#7d9bff', label: 'Live' },
   { id: 'linking', name: 'LINKING', accent: '#e0a36a', label: 'Live' },
   { id: 'odd1out', name: 'Odd One Out', accent: '#FFD23F', label: 'Live' },
-  { id: 'lineup', name: 'Lineup', accent: '#F0A848', label: 'In testing' },
+  { id: 'lineup', name: 'Lineup', accent: '#F0A848', label: 'Live' },
   { id: 'waofe', name: 'WAOFE', accent: '#F07A2E', label: 'In testing' },
   { id: 'bitnook', name: 'Bitnook', accent: '#ffa94d', label: 'Concept' },
   { id: 'handharbor', name: 'Handharbor', accent: '#f2b544', label: 'Concept' },
