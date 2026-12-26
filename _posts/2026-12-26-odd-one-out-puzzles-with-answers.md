@@ -18,16 +18,16 @@ faq:
 Four pictures. Three share something, one doesn't. Say your answer out loud before you open it, so you can't lie to yourself after.
 
 <div class="puzzles">
-{% include puzzle.html n="1" src="/blog/media/odd-01-zebra.jpg" alt="Zebra, bee, leopard and tiger" hint="It isn't the bee." answer="The leopard. The other three have stripes." %}
-{% include puzzle.html n="2" src="/blog/media/odd-02-wood.jpg" alt="Duck, coin, wood and ice" hint="Think of a bucket of water." answer="The coin. It sinks. Wood, ice and ducks float." %}
-{% include puzzle.html n="3" src="/blog/media/odd-03-popcorn.jpg" alt="Bread, popcorn, taco and corn" hint="What are they made of?" answer="The bread. The other three are corn. (Yes, a corn taco.)" %}
-{% include puzzle.html n="4" src="/blog/media/odd-04-mammoth.jpg" alt="Mammoth, T-rex, rhinoceros and dodo" hint="You're looking for a survivor." answer="The rhinoceros. The other three are extinct." %}
-{% include puzzle.html n="5" src="/blog/media/odd-05-ant.jpg" alt="Bee, spider, ant and beetle" hint="Count something." answer="The spider. It has eight legs. Insects have six." %}
-{% include puzzle.html n="6" src="/blog/media/odd-06-sun.jpg" alt="Sun, light bulb, fire and mirror" hint="One of them is only pretending." answer="The mirror. It reflects light. The others make it." %}
-{% include puzzle.html n="7" src="/blog/media/odd-07-bat.jpg" alt="Penguin, whale, bat and dog" hint="The one that flies is the trap." answer="The penguin. It's a bird. The others are mammals, even the bat." %}
-{% include puzzle.html n="8" src="/blog/media/odd-08-tomato.jpg" alt="Pepper, tomato, carrot and cucumber" hint="Ask your biology teacher." answer="The carrot. It's a root. The other three are fruits." %}
-{% include puzzle.html n="9" src="/blog/media/odd-09-shark.jpg" alt="Tropical fish, shark, whale and blowfish" hint="Not the biggest, not the spikiest. Well." answer="The whale. It's a mammal. The others are fish." %}
-{% include puzzle.html n="10" src="/blog/media/odd-10-duck.jpg" alt="Parrot, duck, penguin and swan" hint="Please don't say penguin." answer="The parrot. The other three swim." %}
+{% include puzzle.html n="1" src="/blog/media/odd-zebra.jpg" alt="Zebra, bee, leopard and tiger" hint="It isn't the bee." answer="The leopard. The other three have stripes." %}
+{% include puzzle.html n="2" src="/blog/media/odd-wood.jpg" alt="Duck, coin, wood and ice" hint="Think of a bucket of water." answer="The coin. It sinks. Wood, ice and ducks float." %}
+{% include puzzle.html n="3" src="/blog/media/odd-popcorn.jpg" alt="Bread, popcorn, taco and corn" hint="What are they made of?" answer="The bread. The other three are corn. (Yes, a corn taco.)" %}
+{% include puzzle.html n="4" src="/blog/media/odd-mammoth.jpg" alt="Mammoth, T-rex, rhinoceros and dodo" hint="You're looking for a survivor." answer="The rhinoceros. The other three are extinct." %}
+{% include puzzle.html n="5" src="/blog/media/odd-ant.jpg" alt="Bee, spider, ant and beetle" hint="Count something." answer="The spider. It has eight legs. Insects have six." %}
+{% include puzzle.html n="6" src="/blog/media/odd-sun.jpg" alt="Sun, light bulb, fire and mirror" hint="One of them is only pretending." answer="The mirror. It reflects light. The others make it." %}
+{% include puzzle.html n="7" src="/blog/media/odd-bat.jpg" alt="Penguin, whale, bat and dog" hint="The one that flies is the trap." answer="The penguin. It's a bird. The others are mammals, even the bat." %}
+{% include puzzle.html n="8" src="/blog/media/odd-tomato.jpg" alt="Pepper, tomato, carrot and cucumber" hint="Ask your biology teacher." answer="The carrot. It's a root. The other three are fruits." %}
+{% include puzzle.html n="9" src="/blog/media/odd-shark.jpg" alt="Tropical fish, shark, whale and blowfish" hint="Not the biggest, not the spikiest. Well." answer="The whale. It's a mammal. The others are fish." %}
+{% include puzzle.html n="10" src="/blog/media/odd-duck.jpg" alt="Parrot, duck, penguin and swan" hint="Please don't say penguin." answer="The parrot. The other three swim." %}
 </div>
 
 Eight or more is very good. If you said the penguin for number 10, you're in good company.
