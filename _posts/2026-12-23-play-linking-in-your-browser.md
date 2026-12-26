@@ -2,6 +2,7 @@
 title: You can now play LINKING in your browser
 description: LINKING, my board game of diagonal lines, now runs in a web browser on Game Jolt. Nothing to install and no account needed.
 date: 2026-12-23 14:00:00 +0100
+updated: 2026-12-26
 cover: /blog/media/linking-cover.jpg
 cover_alt: LINKING, a strategy board game of ice against fire
 tags: [LINKING, Games, Update]
@@ -23,9 +24,16 @@ It's a two-player board game, ice against fire. Every pawn moves one square in a
 
 Get one pawn to the far side and you win. It takes a minute to learn, and then the computer on Hard ruins your evening.
 
+## Only got a minute? Play today's puzzle
+
+*Added 26 December.* The Daily Rune is one small puzzle a day: find the single move that wins the clash. You get three tries. It now has [its own page](/apps/linking/rune/), so you can play it without opening the whole game.
+
+{% include gallery.html phones="yes" images="/blog/media/linking-daily-rune-web.jpg | The Daily Rune board with blue and orange pawns and three tries left" caption="Daily Rune #34. You're blue" %}
+
 ## Where to play
 
-- **In your browser:** [Game Jolt](https://gamejolt.com/games/linking/1132037)
+- **Today's puzzle:** [the Daily Rune page](/apps/linking/rune/)
+- **The full game in your browser:** [Game Jolt](https://gamejolt.com/games/linking/1132037)
 - **On iPhone:** [the App Store](https://apps.apple.com/app/id6836969551)
 - **On Android:** still in testing, and [you can join](/apps/linking/)
 
