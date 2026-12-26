@@ -1,8 +1,8 @@
 /*
   Light and dark, for every page here and under /apps/. Loaded in <head> before
-  the styles, so the page never flashes in the wrong colours. Dark is the
+  the styles, so the page never flashes in the wrong colours. Light is the
   default; the choice is remembered in this browser. The 3D world listens for
-  "themechange" and turns the evening into day.
+  "themechange" and turns the day into evening.
 */
 (function () {
   var d = document.documentElement, KEY = 'theme';
@@ -20,11 +20,12 @@
     }
   }
   function apply(t) {
-    if (t === 'light') d.dataset.theme = 'light'; else delete d.dataset.theme;
+    if (t === 'dark') delete d.dataset.theme; else d.dataset.theme = 'light';
     label();
     window.dispatchEvent(new Event('themechange'));
   }
-  if (saved() === 'light') d.dataset.theme = 'light';
+  if (saved() === 'dark') delete d.dataset.theme; else d.dataset.theme = 'light';
+  label(); // the browser bar's colour, before the first paint
   document.addEventListener('DOMContentLoaded', label);
   document.addEventListener('click', function (e) {
     var b = e.target.closest && e.target.closest('.theme-btn');
