@@ -1,0 +1,2 @@
+{%- comment %} {% raw %}{% include puzzle.html src="/blog/media/a.jpg" alt="the four pictures" n="1" hint="optional" answer="hidden until tapped" %}{% endraw %}  Put several inside <div class="puzzles"> to line them up. {% endcomment -%}
+<figure class="puzzle"><img src="{{ include.src }}" alt="{{ include.alt | escape }}" width="640" height="640"><figcaption><b>{{ include.n }}.</b> {{ include.hint }}</figcaption><details class="glass"><summary>Show the answer</summary><p>{{ include.answer }}</p></details></figure>

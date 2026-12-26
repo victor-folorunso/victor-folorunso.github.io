@@ -157,3 +157,11 @@
 [data-theme="light"] .me-photo img { box-shadow: 0 46px 80px -44px rgba(90, 50, 20, .8); }
 [data-theme="light"] .shots.phones img, [data-theme="light"] .clip video { box-shadow: 0 30px 50px -28px rgba(90, 50, 20, .7); }
 [data-theme="light"] .when li::before { box-shadow: none; }
+
+/* picture puzzles with a hidden answer */
+.puzzles { display: grid; gap: 30px 24px; grid-template-columns: repeat(auto-fit, minmax(min(250px, 100%), 1fr)); margin: 2em 0; align-items: start; }
+.puzzles .puzzle { margin: 0; }
+.puzzle img { width: 100%; height: auto; border-radius: 22px; display: block; }
+.puzzle details { border-radius: 14px; margin-top: 10px; }
+.puzzle summary { cursor: pointer; padding: 12px 16px; font-weight: 600; }
+.puzzle details p { margin: 0; padding: 0 16px 14px; }
