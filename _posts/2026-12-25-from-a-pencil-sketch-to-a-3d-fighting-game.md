@@ -5,7 +5,7 @@ date: 2026-12-25 13:00:00 +0100
 cover: /blog/media/waofe-cover.jpg
 cover_alt: A water fighter in blue robes throwing a wave taller than the other fighter
 tags: [WAOFE, Games]
-answer: "WAOFE is a 3D fighting game about five elements: water, air, ordinary, fire and earth. I drew it in pencil on 29 November 2026 and had a playable version the same day. Version 1.1 went to Apple on 24 December."
+answer: "WAOFE is a 3D fighting game about five elements: water, air, ordinary, fire and earth. It started as a pencil sketch. The first playable version came on 29 November 2026, and version 1.1 went to Apple on 24 December."
 faq:
   - q: What does WAOFE stand for?
     a: Water, Air, Ordinary, Fire, Earth. They are the five elements you can fight with.
@@ -15,13 +15,13 @@ faq:
     a: On Android you can join the test on the WAOFE page. The iPhone version is waiting for Apple's review. It's made for adults, because fights show blood. You can turn that off in Settings.
 ---
 
-This is where it started. Lined paper and a pencil, on 29 November:
+This is where it started. Lined paper and a pencil:
 
 {% include photo.html wide="yes" src="/apps/waofe/progress/01-sketch-fight.jpg" alt="A pencil sketch titled WAOFE: two stick figures fighting with water and fire, health bars at the top and controls at the bottom" caption="Water on the left, fire on the right. Yes, that is a wave" %}
 
 The name was already there. So were the five elements, the health bars and the controls.
 
-I had a playable version the same day.
+The first version you could play came on 29 November.
 
 {% include photo.html src="/apps/waofe/progress/03-first-playable.jpg" alt="Two black silhouettes facing each other at sunset with the word Fight" caption="The first playable version" %}
 
