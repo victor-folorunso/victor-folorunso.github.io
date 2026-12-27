@@ -54,7 +54,7 @@ It gets worse. At his second trial, another man, Bobbie Poole, was brought into 
 
 DNA testing in 1995 showed that he was. Cotton had spent more than ten years in prison ([Innocence Project](https://innocenceproject.org/cases/ronald-cotton)). He and Thompson later wrote a book about it together, called *Picking Cotton*, and spoke together about changing how the police run lineups.
 
-Look at that first answer again. "Between number four and number five" is an honest, unsure answer. In court, she identified him as the man who did it.
+Look at that first answer again. "Between number four and number five" is an honest, unsure answer. By the trial, it had become an identification.
 
 ## Four things that bend a witness's memory
 
@@ -105,7 +105,7 @@ But that only holds for the first time, and only for a fair lineup. By the trial
 
 ## What a fair police lineup looks like
 
-In 2020 a group of researchers published [nine recommendations](https://scarab.bates.edu/faculty_publications/517) for how the police should do this. In plain words, the main ones are:
+In 2020 a group of researchers published [nine recommendations](https://scarab.bates.edu/faculty_publications/517) for how the police should do this. In plain words:
 
 1. **Interview the witness first**, before showing them anyone.
 2. **Have a real reason to suspect the person** before putting them in a lineup.
