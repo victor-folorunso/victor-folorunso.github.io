@@ -2,17 +2,18 @@
 title: From a pencil sketch to a 3D fighting game
 description: I drew a fighting game on lined paper. Here is how WAOFE went from stick figures to five 3D fighters, and what I threw away on the way.
 date: 2026-12-25 13:00:00 +0100
+updated: 2026-12-27
 cover: /blog/media/waofe-cover.jpg
 cover_alt: A water fighter in blue robes throwing a wave taller than the other fighter
 tags: [WAOFE, Games]
-answer: "WAOFE is a 3D fighting game about five elements: water, air, ordinary, fire and earth. It started as a pencil sketch. The first playable version came on 29 November 2026, and version 1.1 went to Apple on 24 December."
+answer: "WAOFE is a 3D fighting game about five elements: water, air, ordinary, fire and earth. It started as a pencil sketch. The first playable version came on 29 November 2026, and version 1.1 reached the App Store on 26 December."
 faq:
   - q: What does WAOFE stand for?
     a: Water, Air, Ordinary, Fire, Earth. They are the five elements you can fight with.
   - q: What is WAOFE made with?
     a: Godot 4 for the game, Blender for the fighters, motion capture for how they move, and a Cloudflare server for online fights.
   - q: Can I play WAOFE now?
-    a: On Android you can join the test on the WAOFE page. The iPhone version is waiting for Apple's review. It's made for adults, because fights show blood. You can turn that off in Settings.
+    a: Yes. It's free on the App Store for iPhone. On Android you can join the test on the WAOFE page. It's made for adults, because fights show blood. You can turn that off in Settings.
 ---
 
 This is where it started. Lined paper and a pencil:
@@ -69,4 +70,6 @@ One thing still needs real people: Infinity online, where everyone fights everyo
 
 ## Try it
 
-WAOFE is in testing on Android, and [you can join here](/apps/waofe/). The same page shows [how it changed](/apps/waofe/), picture by picture.
+WAOFE is free [on the App Store](https://apps.apple.com/app/id6843661324). It's made for adults, because fights show blood.
+
+On Android it's in testing, and [you can join here](/apps/waofe/). The same page shows [how it changed](/apps/waofe/), picture by picture.
