@@ -35,7 +35,7 @@
 <link rel="stylesheet" href="/blog.css">
 {% include schema.html %}
 </head>
-<body class="pg">
+<body class="pg{% if page.nav == 'blog' %} blog{% endif %}">
 <a class="skip" href="#main">Skip to content</a>
 <header class="site-bar">
   <div class="wrap">

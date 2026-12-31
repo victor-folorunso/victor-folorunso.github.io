@@ -36,7 +36,6 @@
 .by a { color: var(--text); font-weight: 600; text-decoration: none; }
 .by a:hover { color: var(--ink-accent); }
 .post-cover { width: 100%; border-radius: 22px; border: 1px solid var(--glass-line); box-shadow: 0 40px 80px -40px #000; }
-@media (min-width: 960px) { .post-cover, .post-body .wide { width: 920px; max-width: none; margin-left: -100px; } }
 .answer { margin: 30px 0 0; padding: 20px 24px; border-left: 3px solid var(--accent); font-size: 1.06rem; }
 .answer b:first-child { display: block; color: var(--ink-accent); font-size: .8rem; letter-spacing: .12em; text-transform: uppercase; margin-bottom: 6px; }
 .post-body { margin-top: 34px; font-size: 1.1rem; line-height: 1.72; color: #ddd6c8; }
@@ -91,6 +90,41 @@
 @supports (animation-timeline: scroll()) {
   .progress { display: block; position: fixed; inset: 0 0 auto; height: 3px; z-index: 6; background: linear-gradient(90deg, var(--accent), var(--glow)); transform-origin: 0 0; transform: scaleX(0); animation: read-on linear both; animation-timeline: scroll(root); }
   @keyframes read-on { to { transform: scaleX(1); } }
+}
+
+/* ---------- the blog on a computer: nearly edge to edge ---------- */
+.toc { display: none; }
+.post-body h2, .post-body h3, .faq > h2 { scroll-margin-top: 84px; }
+@media (min-width: 1024px) {
+  .blog { --edge: clamp(32px, 4vw, 88px); }
+  .blog .wrap { max-width: 2000px; padding-left: var(--edge); padding-right: var(--edge); }
+  .blog .post-grid { grid-template-columns: repeat(auto-fill, minmax(380px, 1fr)); }
+
+  .post-page { display: grid; grid-template-columns: minmax(0, 1fr) clamp(250px, 21vw, 360px); gap: clamp(40px, 4.5vw, 92px); }
+  .post { max-width: none; width: 100%; }
+  .post-head { padding-top: 56px; }
+  .post-head h1 { font-size: clamp(3rem, 4.5vw, 5rem); }
+  .post-cover { max-height: 74vh; object-fit: cover; }
+  .answer { padding: 26px 32px; font-size: clamp(1.12rem, .75rem + .5vw, 1.35rem); }
+  .post-body { font-size: clamp(1.15rem, .72rem + .58vw, 1.42rem); }
+  .post-body h2, .faq > h2 { font-size: clamp(1.95rem, 2.5vw, 2.7rem); }
+  .post-body h3 { font-size: clamp(1.35rem, 1.6vw, 1.75rem); }
+  .post-body figcaption { font-size: .95rem; }
+  .photo img { width: min(100%, 80vh * var(--shape, 9), var(--own, 9999px) * 1.3); margin: 0 auto; }
+  .clip:not(.tall) video, .clip iframe { width: min(100%, 80vh * 16 / 9); margin: 0 auto; }
+  .clip.tall video { width: min(380px, 39vh); }
+  .shots.phones .row { gap: clamp(20px, 2.4vw, 44px); }
+  .shots.phones img { max-width: clamp(230px, 19vw, 320px); }
+  .more-posts { max-width: none; }
+
+  .toc { display: block; padding-top: 56px; }
+  .toc nav { position: sticky; top: 84px; max-height: calc(100vh - 108px); overflow-y: auto; overscroll-behavior: contain; scrollbar-width: thin; }
+  .toc h2 { font: 700 .8rem var(--body, inherit); letter-spacing: .12em; text-transform: uppercase; color: var(--ink-accent); margin: 0 0 12px; }
+  .toc ol { list-style: none; margin: 0; padding: 0; border-left: 2px solid rgb(var(--hair-rgb) / .14); }
+  .toc a { display: block; margin-left: -2px; padding: 7px 0 7px 18px; border-left: 2px solid transparent; color: var(--dim); font-size: clamp(.95rem, .8rem + .2vw, 1.08rem); line-height: 1.4; text-decoration: none; }
+  .toc .sub a { padding-left: 36px; font-size: .92em; }
+  .toc a:hover { color: var(--text); }
+  .toc a[aria-current] { color: var(--text); font-weight: 600; border-left-color: var(--accent); }
 }
 
 /* ---------- about ---------- */

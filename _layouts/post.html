@@ -3,6 +3,7 @@ layout: base
 ---
 {%- assign mins = content | strip_html | number_of_words | divided_by: 200 | plus: 1 -%}
 <div class="progress" aria-hidden="true"></div>
+<div class="post-page">
 <article class="post">
 <header class="post-head">
 <a class="crumb" href="/blog/">&larr; Blog</a>
@@ -26,7 +27,10 @@ layout: base
 <p class="btns"><a class="btn" href="mailto:victorfolorunsoofficial@gmail.com">Get in touch</a><a class="quiet-link" href="/about/">More about me</a></p></div>
 </aside>
 </article>
+{% include toc.html %}
+</div>
 {%- assign others = site.posts | where_exp: "p", "p.url != page.url" -%}
 {%- if others.size > 0 %}
-<section class="more-posts"><h2>Keep reading</h2><div class="post-grid">{% for p in others limit: 2 %}{% include card.html post=p level=3 %}{% endfor %}</div></section>
+<section class="more-posts"><h2>Keep reading</h2><div class="post-grid">{% for p in others limit: 3 %}{% include card.html post=p level=3 %}{% endfor %}</div></section>
 {%- endif %}
+<script src="/blog.js" defer></script>

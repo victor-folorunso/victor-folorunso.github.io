@@ -1,0 +1,18 @@
+{%- comment %} The contents list beside a post, made from its headings (## and ###). Nothing to write in the post. {% endcomment -%}
+<aside class="toc"><nav aria-labelledby="toc-h">
+<h2 id="toc-h">On this page</h2>
+<ol>
+{%- assign parts = content | split: '<h' -%}
+{%- for part in parts offset: 1 -%}
+{%- assign level = part | slice: 0 -%}
+{%- if level == "2" or level == "3" -%}
+{%- assign id = part | split: '>' | first | split: 'id="' | slice: 1 | first | split: '"' | first -%}
+{%- if id -%}
+{%- assign text = part | split: '</h' | first | prepend: '<h' | strip_html | strip -%}
+<li{% if level == "3" %} class="sub"{% endif %}><a href="#{{ id }}">{{ text }}</a></li>
+{%- endif -%}
+{%- endif -%}
+{%- endfor -%}
+{%- if page.faq %}<li><a href="#faq-h">Quick questions</a></li>{% endif -%}
+</ol>
+</nav></aside>
