@@ -24,7 +24,7 @@ It's made with three things:
 
 That's it. No framework, and it's hosted for free on GitHub Pages.
 
-{% include photo.html wide="yes" src="/blog/media/world-stack.jpg" alt="A glass case holding a tiny server room on a floating slab, with a light pole running through it" caption="Each layer of my stack opens into a little glass case" %}
+{% include photo.html wide="yes" src="/blog/media/world-stack.jpg" size="1600x900" alt="A glass case holding a tiny server room on a floating slab, with a light pole running through it" caption="Each layer of my stack opens into a little glass case" %}
 
 ## I had to take it off phones
 

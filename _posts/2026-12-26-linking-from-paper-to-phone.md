@@ -15,13 +15,13 @@ faq:
 
 Before LINKING had ice, fire or a single line of code, it was this:
 
-{% include photo.html wide="yes" src="/blog/media/linking-sketch-board.jpg" alt="A hand-drawn grid, nine squares wide, with X's at the top, O's at the bottom, some squares shaded and three filled with rings" caption="X's at the top, O's at the bottom" %}
+{% include photo.html wide="yes" src="/blog/media/linking-sketch-board.jpg" size="1300x1400" alt="A hand-drawn grid, nine squares wide, with X's at the top, O's at the bottom, some squares shaded and three filled with rings" caption="X's at the top, O's at the bottom" %}
 
 The shaded squares aren't me being bored. That's the shadow: the squares a line has power over. The rings show how strong it is there.
 
 Now here's the finished game with Shadow switched on.
 
-{% include photo.html src="/blog/media/linking-shadow-board.jpg" alt="LINKING's board with red pawns at the top and blue pawns at the bottom, coloured squares and small numbers in them" caption="Same idea. Numbers instead of rings" %}
+{% include photo.html src="/blog/media/linking-shadow-board.jpg" size="800x1259" alt="LINKING's board with red pawns at the top and blue pawns at the bottom, coloured squares and small numbers in them" caption="Same idea. Numbers instead of rings" %}
 
 ## The rule everything hangs on
 
@@ -31,7 +31,7 @@ I worked it out one small drawing at a time.
 
 Pieces only fight corner to corner. Three against three, nothing happens. One against five, the one is gone. The game still works that way.
 
-{% include photo.html wide="yes" src="/blog/media/linking-sketch-gap.jpg" alt="Handwritten notes with two drawings. An O between two X's is captured. An O with an empty square before the X's is not" caption="My handwriting. Sorry" %}
+{% include photo.html wide="yes" src="/blog/media/linking-sketch-gap.jpg" size="1500x724" alt="Handwritten notes with two drawings. An O between two X's is captured. An O with an empty square before the X's is not" caption="My handwriting. Sorry" %}
 
 This page has three more:
 
@@ -45,7 +45,7 @@ All three are in the game today.
 
 Then there's this page.
 
-{% include photo.html wide="yes" src="/blog/media/linking-sketch-wall.jpg" alt="Handwritten notes with two drawings of lines that reach the edge of the board and carry on" caption="Any piece by the wall is a continuer" %}
+{% include photo.html wide="yes" src="/blog/media/linking-sketch-wall.jpg" size="1500x728" alt="Handwritten notes with two drawings of lines that reach the edge of the board and carry on" caption="Any piece by the wall is a continuer" %}
 
 When a line reaches the edge of the board, it doesn't stop. It bounces off and carries on.
 

@@ -36,7 +36,7 @@ It was ugly, but it worked, and you could already jail an innocent man.
 
 A game about remembering faces needs faces you can tell apart. The faces in Lineup are AI-generated, and this is what I got:
 
-{% include photo.html wide="yes" src="/blog/media/lineup-same-man.jpg" alt="Eight AI-generated men with nearly the same face, hair and grey T-shirt" caption="These were meant to be eight different men. None of them is a real person" %}
+{% include photo.html wide="yes" src="/blog/media/lineup-same-man.jpg" size="1250x750" alt="Eight AI-generated men with nearly the same face, hair and grey T-shirt" caption="These were meant to be eight different men. None of them is a real person" %}
 
 If two people in a lineup look like twins, picking the wrong one isn't your memory failing. It's the game cheating. So the game got a check that measures how alike two faces are and throws out the ones that are too close.
 
@@ -51,7 +51,7 @@ Two things fixed it:
 
 About 2 a.m. on Christmas Eve, the last one passed. 12 cases, 77 faces. The 676 rejected photos are still on my laptop.
 
-{% include photo.html wide="yes" src="/blog/media/lineup-finished-faces.jpg" alt="Seven AI-generated older men who all look clearly different" caption="One finished lineup, in mixed order. I'm not telling you who did it" %}
+{% include photo.html wide="yes" src="/blog/media/lineup-finished-faces.jpg" size="1816x320" alt="Seven AI-generated older men who all look clearly different" caption="One finished lineup, in mixed order. I'm not telling you who did it" %}
 
 ## The parts I threw out
 

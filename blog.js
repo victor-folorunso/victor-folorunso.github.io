@@ -26,7 +26,7 @@
   }
   document.querySelectorAll('.photo img').forEach(function (img) {
     function size() {
-      if (!img.naturalWidth) return;
+      if (!img.naturalWidth || img.style.length) return;
       img.style.setProperty('--shape', img.naturalWidth / img.naturalHeight);
       img.style.setProperty('--own', img.naturalWidth + 'px');
     }

@@ -137,7 +137,7 @@ You've read a few pages since you saw his face. That's far kinder than real life
 
 Here is the lineup. The man you saw may or may not be in it. Decide before you open the answer, and say how sure you are: not sure, fairly sure, or certain.
 
-{% include photo.html src="/blog/media/eyewitness-lineup.jpg" alt="A police lineup of four men, numbered 1 to 4" caption="Four men. None of them is a real person: every face in the game is AI-generated" %}
+{% include photo.html src="/blog/media/eyewitness-lineup.jpg" size="1000x1312" alt="A police lineup of four men, numbered 1 to 4" caption="Four men. None of them is a real person: every face in the game is AI-generated" %}
 
 <details>
 <summary><b>Show me the answer</b></summary>

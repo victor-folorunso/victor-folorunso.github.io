@@ -18,13 +18,13 @@ faq:
 
 This is where it started. Lined paper and a pencil:
 
-{% include photo.html wide="yes" src="/apps/waofe/progress/01-sketch-fight.jpg" alt="A pencil sketch titled WAOFE: two stick figures fighting with water and fire, health bars at the top and controls at the bottom" caption="Water on the left, fire on the right. Yes, that is a wave" %}
+{% include photo.html wide="yes" src="/apps/waofe/progress/01-sketch-fight.jpg" size="1100x744" alt="A pencil sketch titled WAOFE: two stick figures fighting with water and fire, health bars at the top and controls at the bottom" caption="Water on the left, fire on the right. Yes, that is a wave" %}
 
 The name was already there. So were the five elements, the health bars and the controls.
 
 The first version you could play came on 29 November.
 
-{% include photo.html src="/apps/waofe/progress/03-first-playable.jpg" alt="Two black silhouettes facing each other at sunset with the word Fight" caption="The first playable version" %}
+{% include photo.html src="/apps/waofe/progress/03-first-playable.jpg" size="480x360" alt="Two black silhouettes facing each other at sunset with the word Fight" caption="The first playable version" %}
 
 ## "i dont want a stickman game"
 

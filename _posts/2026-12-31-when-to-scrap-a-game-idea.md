@@ -51,7 +51,7 @@ The plan had been followed. The plan just never said how the game should feel. I
 
 So it was rebuilt the same day. Stone rooms instead of open dirt. Rocks with real weight that roll off each other and pile up. Snakes. Gem vaults behind cracked walls. Four guns, and doors that open and close.
 
-{% include photo.html src="/blog/media/omicron-version-2-rocket.jpg" alt="Omicron version 2 with the message Your own rocket got you and you dropped 3 gems" caption="Yes, you could blow yourself up" %}
+{% include photo.html src="/blog/media/omicron-version-2-rocket.jpg" size="540x960" alt="Omicron version 2 with the message Your own rocket got you and you dropped 3 gems" caption="Yes, you could blow yourself up" %}
 
 This one was a much better game. Bots played 48 full rounds of it to check that the rules held up, and they did.
 
